@@ -416,13 +416,13 @@ $("shb").innerHTML=`<h3>${esc(g.name)}</h3><p class="intro" style="text-align:ce
 function doneQuota(){const k="dq_"+(U?U.id:"x")+"_"+madD(0),n=+(ls.get(k)||0);if(n>=5){toast("Hoy ya has marcado 5 juegos pasados de este año. Sigue mañana, o ponles un año anterior.");return false}ls.set(k,String(n+1));return true}
 {const _act=act;act=function(d){if(d==="u"&&Q[0]&&!AYOK){const g=Q[0];askYear(g,y=>{g.y=y;AYOK=true;try{_act("u")}finally{AYOK=false}});render();return}_act(d)};
 const _mv=mv;mv=function(l,g){if(l==="done"){askYear(g,y=>{g.y=y;_mv(l,g)});return}_mv(l,g)}}
-const rqTxt=()=>RQ==null?"":`Te quedan ${RQ} recomendacion${RQ===1?"":"es"} esta semana.`;
-function recLimitSheet(){$("shb").innerHTML=`<h3>Sin recomendaciones esta semana</h3><p class="intro" style="text-align:center">Solo puedes recomendar 5 juegos a la semana. ¿Quieres 5 más por ${rp(5)}?</p><button class="btn" data-act="recbuy">Comprar 5 recomendaciones por ${rp(5)}</button><button class="btn" data-act="close">Ahora no</button>`;$("sh").classList.add("on")}
+const rqTxt=()=>RQ==null?"":`Te quedan ${RQ} recomendacion${RQ===1?"":"es"} hoy.`;
+function recLimitSheet(){$("shb").innerHTML=`<h3>Sin recomendaciones hoy</h3><p class="intro" style="text-align:center">Solo puedes recomendar 5 juegos al día. Mañana tendrás 5 nuevas, o puedes comprar 5 más por ${rp(5)} para hoy.</p><button class="btn" data-act="recbuy">Comprar 5 recomendaciones por ${rp(5)}</button><button class="btn" data-act="close">Ahora no</button>`;$("sh").classList.add("on")}
 async function sendRec(to,g){if(!g)return;await push();PRC={to,g};
 const{data,error}=await sb.rpc("send_rec",{to_id:to,gid:g.id,g:sg(g)});
 if(error){if(/function|schema cache|not found/i.test(error.message||"")){const r=await sb.from("recommendations").insert({from_user:U.id,to_user:to,game_id:g.id,game:sg(g)});closeS();toast(r.error?(r.error.code==="23505"?"Ya le recomendaste ese juego":"No se pudo enviar"):"📨 Recomendación enviada");return}closeS();toast("No se pudo enviar");return}
-if(!data||!data.ok){if(data&&data.reason==="limit"){RQ=0;recLimitSheet();return}closeS();toast(data&&data.reason==="dup"?"Ya le recomendaste ese juego":"No se pudo enviar");return}
-RQ=data.left;closeS();toast(`📨 Recomendación enviada · te quedan ${RQ} esta semana`)}
+if(!data||!data.ok){if(data&&data.reason==="limit"){RQ=0;recLimitSheet();return}closeS();toast(data&&data.reason==="dup"?"Ya le recomendaste ese juego a esta persona":"No se pudo enviar");return}
+RQ=data.left;closeS();toast(`📨 Recomendación enviada · te quedan ${RQ} hoy`)}
 function friendView(v){const f=FR.find(x=>x.u===FV);if(!f){FV=null;frCloud(v);return}
 const cons=(f.c||[]).map(k=>C.find(x=>x.k===k)).filter(Boolean).map(c=>`<span class="cc" style="background:linear-gradient(145deg,${c.c[0]},${c.c[1]})"><svg viewBox="0 0 100 70">${c.s}</svg>${c.n}</span>`).join("");
 const L=listOf(f,fseg).map((g,i)=>[g,i]);
@@ -957,7 +957,8 @@ else if(a==="lf"){LF=d.k;render()}
 else if(a==="mclose"){const o=$("mt");o.classList.remove("on");o.innerHTML=""}
 else if(a==="mprof"){const o=$("mt");o.classList.remove("on");o.innerHTML="";FV=d.u;fseg="pl";tab="fr";render()}
 else if(a==="rcsel"){RTO=d.u;RCL=uniq(S.done);if(!RCL.length){toast("Solo puedes recomendar juegos que te hayas pasado");return}
-$("shb").innerHTML=`<h3>¿Qué juego le recomiendas?</h3><p class="intro" style="text-align:center">Solo de los que te has pasado. ${rqTxt()}</p><div style="max-height:55vh;overflow:auto">${RCL.map((g,i)=>row(g,"rcgo",i,"📨")).join("")}</div><button class="btn" data-act="close" style="margin-top:8px">Cancelar</button>`;$("sh").classList.add("on")}
+try{const q=await sb.from("rec_sent").select("game_id").eq("to_user",RTO);if(!q.error&&q.data){const sn=new Set(q.data.map(x=>+x.game_id));RCL=RCL.filter(g=>!sn.has(+g.id));if(!RCL.length){toast("Ya le has recomendado todos tus juegos pasados");return}}}catch(e){}
+$("shb").innerHTML=`<h3>¿Qué juego le recomiendas?</h3><p class="intro" style="text-align:center">Solo de los que te has pasado y que aún no le has recomendado. ${rqTxt()}</p><div style="max-height:55vh;overflow:auto">${RCL.map((g,i)=>row(g,"rcgo",i,"📨")).join("")}</div><button class="btn" data-act="close" style="margin-top:8px">Cancelar</button>`;$("sh").classList.add("on")}
 else if(a==="rcgo")sendRec(RTO,RCL[+d.i]);
 else if(a==="recbuy"){if(!WL.inf&&WL.r<5){toast("Te faltan "+(5-WL.r)+" rupias");return}const{data,error}=await sb.rpc("buy_recs");if(error||!data){rpcFail(error);return}if(!data.ok){toast("No tienes suficientes rupias");return}WL.r=data.rupias;RQ=data.left;toast("+5 recomendaciones");if(PRC)sendRec(PRC.to,PRC.g);else closeS()}
 else if(a==="rcpick"){if(!FR.length){toast("Aún no tienes amigos añadidos");return}
