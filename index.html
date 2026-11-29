@@ -43,7 +43,7 @@ nav em{position:absolute;top:-2px;right:calc(50% - 24px);background:var(--ac);co
 #sh h3{margin:0 0 12px;text-align:center}#sh .btn{background:var(--bg);color:var(--tx);font-weight:600;margin-bottom:8px}#sh .rm{color:var(--ac)}
 #tt{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:#222;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:40}#tt.on{opacity:1;transform:translate(-50%,0)}
 .cr{text-align:center;color:var(--mu);font-size:12px;margin-top:24px}.cr a{color:var(--mu)}
-.undo2{background:var(--card);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:2px}.undo2 .rp{width:11px;height:15px;margin:0 3px 0 4px}.deck{position:relative;height:clamp(360px,calc(100vh - 390px),560px);margin:6px 0 16px}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px}.dh h1{margin-top:0;margin-bottom:0}body.fixd{position:fixed;left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}.undo2{background:var(--card);border-radius:20px;padding:7px 14px;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.14);display:inline-flex;align-items:center;gap:2px}.undo2 .rp{width:11px;height:15px;margin:0 3px 0 4px}.deck{position:relative;height:clamp(360px,calc(100vh - 390px),560px);margin:6px 0 16px}
 .card{position:absolute;inset:0;border-radius:26px;background:#444 center/cover no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff}
 .card.back{transform:scale(.94) translateY(14px);opacity:.75}
 .card .ti{position:absolute;left:0;right:0;bottom:0;padding:90px 18px 16px;background:linear-gradient(transparent,rgba(0,0,0,.82));pointer-events:none}
@@ -145,13 +145,14 @@ async function deckRender(){const v=$("v"),t=++rt,d=new Date().toLocaleDateStrin
 MAXD=capNow();if(LIM.d!==madD(0)){LIM={n:0,until:0,d:madD(0)};saveLim()}else if(LIM.until&&Date.now()>=LIM.until){LIM={n:0,until:0,d:madD(0)};saveLim()}
 if(LIM.until&&LIM.n<MAXD){LIM.until=0;saveLim()}
 if(LIM.until>Date.now()){lockScreen();return}
-const head=`<div class="dt">${d}</div><h1>Descubre</h1>${rpBar()}`;
+const head=`<div class="dh"><h1>Descubre</h1>${last?`<button class="undo2" data-act="undo">↶ Deshacer · ${rp(1)}</button>`:""}</div>${rpBar()}`;
 try{if(!Q.length){v.innerHTML=head+`<div class="empty"><i>⏳</i>Buscando juegos…</div>`;await fill()}else if(Q.length<8)fill().catch(()=>{})}catch(e){if(t===rt)v.innerHTML=head+errBox(e);return}
 if(t!==rt||tab!=="hoy")return;
 if(!Q.length){v.innerHTML=head+`<div class="empty"><i>🎉</i>No quedan juegos por ahora.</div>`;return}
 const g=Q[0],n=Q[1];Q.slice(1,3).forEach(x=>{if(x.img)new Image().src=x.img});
 const chips=[PN(g.pl),g.genre,g.year,g.mc?"Metacritic "+g.mc:""].filter(Boolean).map(c=>`<span class="chip">${esc(c)}</span>`).join("");
-v.innerHTML=head+`<p class="intro">Desliza: → guardar para descargar · ← no me interesa · ↓ ya lo tengo · ↑ ya me lo pasé. Toca la tarjeta para ver la descripción.</p>${last?`<div class="wrow"><button class="undo2" data-act="undo">↶ Deshacer · ${rp(1)}</button></div>`:""}<div class="deck">${n?`<div class="card back" style="background-image:url('${esc(n.img)}')"></div>`:""}<div class="card" id="tc" style="background-image:url('${esc(g.img)}')"><div class="lb r">🔖 GUARDAR</div><div class="lb l">✕ NO ME INTERESA</div><div class="lb u">✅ YA ME LO PASÉ</div><div class="lb d">🎮 YA LO TENGO</div><div class="ti">${g.today?`<span class="chip">⭐ Juego de hoy</span><br>`:""}<b>${esc(g.name)}</b>${chips}<small>Toca para ver más</small></div></div></div>`+cr;
+v.innerHTML=head+`<p class="intro">Desliza: → guardar para descargar · ← no me interesa · ↓ ya lo tengo · ↑ ya me lo pasé. Toca la tarjeta para ver la descripción.</p><div class="deck">${n?`<div class="card back" style="background-image:url('${esc(n.img)}')"></div>`:""}<div class="card" id="tc" style="background-image:url('${esc(g.img)}')"><div class="lb r">🔖 GUARDAR</div><div class="lb l">✕ NO ME INTERESA</div><div class="lb u">✅ YA ME LO PASÉ</div><div class="lb d">🎮 YA LO TENGO</div><div class="ti">${g.today?`<span class="chip">⭐ Juego de hoy</span><br>`:""}<b>${esc(g.name)}</b>${chips}<small>Toca para ver más</small></div></div></div>`+cr;
+document.body.classList.add("fixd");{const dk=document.querySelector(".deck");if(dk){const nb=$("nav"),t=dk.getBoundingClientRect().top;dk.style.height=Math.max(300,innerHeight-t-(nb?nb.offsetHeight:70)-80)+"px"}}
 const c=$("tc");let sx,sy,dx=0,dy=0,dr=false,mvd=false;
 const dir=()=>Math.abs(dx)>Math.abs(dy)?(dx>0?"r":"l"):(dy>0?"d":"u");
 c.onpointerdown=e=>{dr=true;mvd=false;dx=dy=0;sx=e.clientX;sy=e.clientY;c.setPointerCapture(e.pointerId);c.style.transition="none"};
@@ -373,7 +374,7 @@ v.innerHTML=`<h1>Amigos</h1><p class="intro">Tu usuario es <b>@${esc(P.name)}</b
 $("fq").oninput=e=>{clearTimeout(sq);const q=e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");if(q.length<2){$("fres").innerHTML="";return}
 sq=setTimeout(async()=>{const{data}=await sb.from("profiles").select("id,username,avatar").ilike("username",q.replace(/_/g,"\\_")+"%").neq("id",U.id).limit(8);
 $("fres").innerHTML=(data||[]).map(p=>{const r=FQ.find(f=>f.o===p.id);return`<div class="row">${av(p.avatar)}<div><b>@${esc(p.username)}</b></div><span class="go">${r?(r.status==="accepted"?"Amigos":"Pendiente"):`<button class="mini2" data-act="freq" data-id="${p.id}">Añadir</button>`}</span></div>`}).join("")||`<div class="empty">Sin resultados.</div>`},350)}}
-function render(){clearInterval(lk);const v=$("v"),nv=$("nav");
+function render(){clearInterval(lk);document.body.classList.remove("fixd");const v=$("v"),nv=$("nav");
 if(SV){render0();return}
 if(!sb){nv.innerHTML="";v.innerHTML=`<div class="empty"><i>⚠️</i>No se pudo cargar el servicio de cuentas. Revisa tu conexión y recarga la página.</div>`;return}
 if(!AUTHREADY){nv.innerHTML="";v.innerHTML=`<div class="empty"><i>⏳</i>Cargando…</div>`;return}
