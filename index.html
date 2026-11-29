@@ -133,7 +133,7 @@ for(let i=0;i<3;i++,p++){if(!cache[p])cache[p]=(await api("games",{platforms:7,o
 let LIM;try{LIM=JSON.parse(ls.get("swlim"))}catch(e){}LIM=LIM||{n:0,until:0};let lk;
 const saveLim=()=>ls.set("swlim",JSON.stringify(LIM));let MAXD=10;
 function lockScreen(){$("v").innerHTML=`<h1>Hasta mañana 🌙</h1><p class="intro">Has visto todos tus juegos de hoy. Mañana se desbloquean más.</p><div class="empty"><i>⏳</i><div id="cd" style="font-size:44px;font-weight:800;color:var(--tx);font-variant-numeric:tabular-nums"></div><br>para tus próximos juegos</div><div class="hero2"><p style="margin:0 0 8px">¿Quieres seguir ya? Gasta ${rp(50)} y ve 75 juegos más hoy.</p><button class="btn" data-act="buymore" style="margin:0${WL.inf||WL.r>=50?"":";opacity:.55"}">Gastar ${rp(50)} · tienes ${rp(rv())}</button></div><button class="btn" data-act="tab" data-t="save">Ver mis guardados</button>`+cr;
-const tick=()=>{if(!$("cd")){clearInterval(lk);return}const ms=LIM.until-Date.now();if(ms<=0){clearInterval(lk);LIM={n:0,until:0,d:madD(0)};saveLim();render();return}const x=Math.floor(ms/1e3),p=y=>String(y).padStart(2,"0");$("cd").textContent=`${p(Math.floor(x/3600))}:${p(Math.floor(x%3600/60))}:${p(x%60)}`};tick();lk=setInterval(tick,1000)}
+const tick=()=>{if(!$("cd")){clearInterval(lk);return}const ms=LIM.until-Date.now();if(ms<=0){clearInterval(lk);LIM={n:0,until:0,d:madD(0)};saveLim();notify("Tus juegos nuevos te esperan 🔥","Ya puedes volver a deslizar");render();return}const x=Math.floor(ms/1e3),p=y=>String(y).padStart(2,"0");$("cd").textContent=`${p(Math.floor(x/3600))}:${p(Math.floor(x%3600/60))}:${p(x%60)}`};tick();lk=setInterval(tick,1000)}
 let Q=[],seen=new Set(),pg=0,loading=false,last=null,first=true,busy=false;
 const sl=d=>({...slim(d),mc:d.metacritic});
 async function fill(){if(loading)return;loading=true;try{const day=Math.floor(Date.now()/864e5);if(!pg)pg=day%20+1;
@@ -194,7 +194,7 @@ if(a==="tab"){tab=b.dataset.t;off=0;render();scrollTo(0,0)}
 else if(a==="sw")fly(b.dataset.d);else if(a==="dsw"){closeDetail();act(b.dataset.d)}else if(a==="dx")closeDetail();else if(a==="undo")undoPay();
 else if(a==="row")openS(S[tab][+b.dataset.i]);
 else if(a==="pick"){addL(tab,sres[+b.dataset.i]);toast("Añadido a "+N[tab]);render()}
-else if(a==="mv"){mv(b.dataset.l,ctx.g);closeS()}
+else if(a==="mv"){const l=b.dataset.l,g=ctx.g;closeS();mv(l,g)}
 else if(a==="rm"){delL(ctx.from,ctx.g.id);closeS();render()}
 else if(a==="close")closeS();
 else if(a==="savekey"){const k=$("kk").value.trim();if(k){KEY=k;ls.set("rawgkey",k);render()}}
@@ -290,19 +290,17 @@ setTimeout(()=>{if(t!==dvT)return;o.classList.remove("on");o.style.clipPath="";o
 /* reto anual */
 const YR=()=>new Date().getFullYear();
 const goalY=()=>(P.goals||{})[YR()]||0;
-const chal=()=>{const G=goalY();return G?` · Reto ${uniq(S.done.filter(g=>g.y===YR()||!g.y)).length}/${G}`:""};
+const chal=()=>"";
 const ago=t=>{const d=Math.floor((Date.now()-t)/864e5);return d<1?"hoy":"hace "+d+(d===1?" día":" días")};
 function setGoal(n){if(!(n>0)){toast("Pon un número");return}P.goals=P.goals||{};P.goals[YR()]=Math.min(500,Math.round(n));render()}
 function openS(g){ctx={g,from:tab};const Y=YR();
 $("shb").innerHTML=`<h3>${esc(g.name)}</h3>`+(tab==="done"?`<p class="intro" style="text-align:center;margin:0 0 10px">¿Cuándo te lo pasaste?</p><div class="seg2">${[Y,Y-1,0].map(y=>`<button class="${g.y===y?"on":""}" data-act="yr" data-y="${y}">${y||"Antes"}</button>`).join("")}</div>`:"")+(tab==="done"?`<button class="btn" data-act="rcpick">📨 Enviar recomendación</button>`:"")+Object.keys(N).filter(l=>l!==tab).map(l=>`<button class="btn" data-act="mv" data-l="${l}">Mover a ${N[l]}</button>`).join("")+`<button class="btn rm" data-act="rm">Eliminar de la lista</button><button class="btn" data-act="close">Cancelar</button>`;$("sh").classList.add("on")}
-function retoView(v){const Y=YR(),G=goalY(),mine=uniq(S.done.filter(g=>g.y===Y)),n=mine.length;
-let h=`<div class="dt">Reto anual</div><h1>🏆 ${Y}</h1>`;
-if(!G)h+=`<p class="intro">¿Cuántos juegos te quieres pasar este año? Puedes cambiarlo cuando quieras.</p><div class="seg2">${[5,10,12,20,30,50].map(x=>`<button data-act="goal" data-v="${x}">${x}</button>`).join("")}</div><input id="gi" type="number" min="1" max="500" placeholder="Otro número" ${inp}><button class="btn" data-act="goalc">Fijar reto</button>`;
-else{const doy=Math.floor((Date.now()-new Date(Y,0,0))/864e5),diff=Math.round(n-G*doy/365);
-h+=`<div class="hero2"><div class="big">${n}<small> / ${G}</small></div><div class="bar"><i style="width:${Math.min(100,Math.round(n/G*100))}%"></i></div><p style="margin:0;color:var(--mu)">${n>=G?"¡Reto cumplido! 🎉":diff===0?"Vas justo en el ritmo.":diff>0?`Vas ${diff} por delante del ritmo.`:`Vas ${-diff} por detrás del ritmo.`}</p></div><button class="btn ghost" data-act="goalr" style="margin:0 0 6px">Cambiar objetivo</button>`}
-h+=`<h4 class="h4">Mis pasados de ${Y}</h4>`+(n?`<div class="shelf">${mine.map(g=>`<div class="bk" style="background-image:url('${esc(th(g.img))}')"><span>${esc(g.name)}</span></div>`).join("")}</div>`:`<p class="intro">Aún no has marcado ningún juego como pasado este año. Desliza ↑ en una tarjeta o añádelo en Biblioteca → Pasados.</p>`);
-const ents=[{n:P.name,a:P.av,c:n,g:G,me:1}].concat(FR.map(f=>({n:f.n,a:f.a,c:uniq(f.d.filter(x=>x.y===Y)).length,g:(f.g||{})[Y]||0,t:f.t}))).sort((a,b)=>b.c-a.c);
-h+=`<h4 class="h4">Clasificación con amigos</h4>`+(FR.length?ents.map((e,i)=>`<div class="row" style="${e.me?"outline:2px solid var(--ac)":""}"><b style="width:30px;font-size:20px;flex:none">${["🥇","🥈","🥉"][i]||i+1}</b><div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(e.a)}</div><div><b>${esc(e.n)}${e.me?" (tú)":""}</b><small>${e.c}${e.g?" de "+e.g:""} juego${e.c===1?"":"s"}${e.t?" · "+ago(e.t):""}</small></div></div>`).join("")+`<p class="intro">Los datos de tus amigos son los del último enlace que te enviaron. Pídeles que lo compartan de nuevo para actualizarlos.</p>`:`<div class="empty"><i>👥</i>Añade amigos en la pestaña Amigos y compite con ellos.</div>`);
+function retoView(v){const Y=YR(),mine=uniq(S.done.filter(g=>g.y===Y)),n=mine.length;
+let h=`<div class="dt">Ranking</div><h1>🏆 ${Y}</h1><p class="intro">Gana quien más juegos se pase este año entre tus amigos. El 1 de enero el 1.º se lleva ${rp(300)}, el 2.º ${rp(200)} y el 3.º ${rp(100)}. Hace falta ser al menos 3 (tú y 2 amigos) y haberte pasado algún juego.</p>`;
+if(AW&&AW.year===Y-1){const pd=AW.podium||[];h+=`<div class="hero2 vip" style="border-color:#f59e0b"><b>🏆 Ganadores del reto ${AW.year}</b>${pd.map((e,i)=>`<div style="margin-top:6px">${["🥇","🥈","🥉"][i]} <b>@${esc(e.username)}</b> · ${e.n} juego${e.n===1?"":"s"}</div>`).join("")}<p style="margin:10px 0 0;color:var(--mu)">${AW.rupias>0?`Quedaste ${AW.rank}.º y ganaste ${rp(AW.rupias)}`:`Quedaste en el puesto ${AW.rank}`}</p></div>`}
+const ents=[{n:P.name,a:P.av,c:n,me:1,v:PR&&PR.vip}].concat(FR.map(f=>({n:f.n,a:f.a,c:uniq(f.d.filter(x=>x.y===Y)).length,t:f.t,v:f.v}))).sort((a,b)=>b.c-a.c);
+const pos=ents.findIndex(e=>e.me)+1;
+h+=`<h4 class="h4">Clasificación con amigos</h4>`+(FR.length?`<p class="intro">Llevas ${n} juego${n===1?"":"s"} este año${FR.length>=2?` · vas ${pos}.º de ${ents.length}`:""}.</p>`+ents.map((e,i)=>`<div class="row" style="${e.me?"outline:2px solid var(--ac)":""}"><b style="width:30px;font-size:20px;flex:none">${["🥇","🥈","🥉"][i]||i+1}</b><div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(e.a)}</div><div><b>${esc(e.n)}${e.v?vtick:""}${e.me?" (tú)":""}</b><small>${e.c} juego${e.c===1?"":"s"}${e.t&&!e.me?" · "+ago(e.t):""}</small></div></div>`).join(""):`<div class="empty"><i>👥</i>Añade amigos en la pestaña Amigos y compite con ellos.</div>`);
 v.innerHTML=h+cr}
 /* cuentas y amigos (Supabase) */
 const SB_URL="https://rwzhlryxjwzainhcwasv.supabase.co",SB_KEY="sb_publishable_qstBfKdgirvNDZsAIFd_5Q_p4gakSta",SITE="https://axy98.github.io/onemoregame/";
@@ -410,7 +408,18 @@ function recSec(){if(!RC.length)return"";return`<h4 class="h4">📨 Recomendacio
 function checkMatches(){const o=$("mt");if(!o||!U||o.classList.contains("on"))return;const seen=P.mseen=P.mseen||[],nw=matches().filter(m=>!seen.includes(m.f.u+"|"+m.k));if(!nw.length)return;
 nw.forEach(m=>seen.push(m.f.u+"|"+m.k));saveP();const m=nw[0];
 o.innerHTML=`<div><div class="mh">It's a match!</div><div class="mav"><span>${AH(P.av)}</span><span>${AH(m.f.a)}</span></div><p style="font-size:17px;margin:14px 0 0">Tú y <b>@${esc(m.f.n)}</b> os habéis pasado</p><div class="mg" style="background-image:url('${esc(m.g.img)}')"><span>${esc(m.g.name)}</span></div>${nw.length>1?`<small>y ${nw.length-1} match${nw.length>2?"es":""} más en la pestaña Amigos</small>`:""}<button class="btn" data-act="mclose" style="background:#fff;color:#7c3aed;margin-top:14px">¡Genial!</button><button class="btn ghost" data-act="mprof" data-u="${m.f.u}" style="color:#fff!important">Ver su perfil</button></div>`;o.classList.add("on")}
-async function sendRec(to,g){if(!g)return;await push();const{error}=await sb.from("recommendations").insert({from_user:U.id,to_user:to,game_id:g.id,game:sg(g)});closeS();toast(error?(error.code==="23505"?"Ya le recomendaste ese juego":"No se pudo enviar"):"📨 Recomendación enviada")}
+function askYear(g,cb){const Y=YR(),ry=parseInt(g.year)||0;let ys=[Y,Y-1,Y-2,Y-3].filter(y=>!ry||y>=ry);if(!ys.length)ys=[Y];AYCB=cb;
+$("shb").innerHTML=`<h3>${esc(g.name)}</h3><p class="intro" style="text-align:center;margin:0 0 10px">¿En qué año te lo pasaste?</p><div class="seg2">${ys.map(y=>`<button data-act="ayr" data-y="${y}">${y}</button>`).join("")}<button data-act="ayr" data-y="0">Antes</button></div><p class="intro" style="text-align:center">Solo los del año ${Y} cuentan para el ranking de este año.</p><button class="btn" data-act="close">Cancelar</button>`;$("sh").classList.add("on")}
+function doneQuota(){const k="dq_"+(U?U.id:"x")+"_"+madD(0),n=+(ls.get(k)||0);if(n>=5){toast("Hoy ya has marcado 5 juegos pasados de este año. Sigue mañana, o ponles un año anterior.");return false}ls.set(k,String(n+1));return true}
+{const _act=act;act=function(d){if(d==="u"&&Q[0]&&!AYOK){const g=Q[0];askYear(g,y=>{g.y=y;AYOK=true;try{_act("u")}finally{AYOK=false}});render();return}_act(d)};
+const _mv=mv;mv=function(l,g){if(l==="done"){askYear(g,y=>{g.y=y;_mv(l,g)});return}_mv(l,g)}}
+const rqTxt=()=>RQ==null?"":`Te quedan ${RQ} recomendacion${RQ===1?"":"es"} esta semana.`;
+function recLimitSheet(){$("shb").innerHTML=`<h3>Sin recomendaciones esta semana</h3><p class="intro" style="text-align:center">Solo puedes recomendar 5 juegos a la semana. ¿Quieres 5 más por ${rp(5)}?</p><button class="btn" data-act="recbuy">Comprar 5 recomendaciones por ${rp(5)}</button><button class="btn" data-act="close">Ahora no</button>`;$("sh").classList.add("on")}
+async function sendRec(to,g){if(!g)return;await push();PRC={to,g};
+const{data,error}=await sb.rpc("send_rec",{to_id:to,gid:g.id,g:sg(g)});
+if(error){if(/function|schema cache|not found/i.test(error.message||"")){const r=await sb.from("recommendations").insert({from_user:U.id,to_user:to,game_id:g.id,game:sg(g)});closeS();toast(r.error?(r.error.code==="23505"?"Ya le recomendaste ese juego":"No se pudo enviar"):"📨 Recomendación enviada");return}closeS();toast("No se pudo enviar");return}
+if(!data||!data.ok){if(data&&data.reason==="limit"){RQ=0;recLimitSheet();return}closeS();toast(data&&data.reason==="dup"?"Ya le recomendaste ese juego":"No se pudo enviar");return}
+RQ=data.left;closeS();toast(`📨 Recomendación enviada · te quedan ${RQ} esta semana`)}
 function friendView(v){const f=FR.find(x=>x.u===FV);if(!f){FV=null;frCloud(v);return}
 const cons=(f.c||[]).map(k=>C.find(x=>x.k===k)).filter(Boolean).map(c=>`<span class="cc" style="background:linear-gradient(145deg,${c.c[0]},${c.c[1]})"><svg viewBox="0 0 100 70">${c.s}</svg>${c.n}</span>`).join("");
 const L=listOf(f,fseg).map((g,i)=>[g,i]);
@@ -500,6 +509,7 @@ if(need.length){const pr=await sb.from("profiles").select("id,username,avatar").
 function notifKeys(){const m=new Map();inbox().forEach(i=>{if(i.t==="req")m.set(i.k,{t:"Petición para jugar",b:"@"+pinfo(i.m.u).n+" quiere unirse a jugar a "+i.g.g.name});else if(i.t==="inv")m.set(i.k,{t:"Invitación a jugar",b:"@"+pinfo(i.m.by).n+" te invita a jugar a "+i.g.g.name});else m.set(i.k,{t:"Recomendación",b:"@"+i.r.p.username+" te recomienda "+i.r.g.name})});
 allM().forEach(x=>{if(!x.sys&&x.from_user!==U.id&&Date.parse(x.created_at)>lrOf(msgKey(x)))m.set("m"+x.id,{t:"@"+pinfo(x.from_user).n,b:x.body.slice(0,80)})});return m}
 const TT=["Penta kill", "As del sigilo", "Speedrunner", "Completista", "Cazador de logros", "Platino en mano", "Modo difícil activado", "Sin morir ni una vez", "Jefe final derrotado", "Último checkpoint", "Un jugador más", "Noob orgulloso", "Main de la espada", "Mago de guardia", "Tanque de confianza", "Healer sin descanso", "Francotirador nato", "Rey del loot", "Saqueador de cofres", "Explorador de mapas", "Cartógrafo fiel", "Maestro del parry", "Combo infinito", "Frame perfect", "Pulgares de acero", "Insomne con mando", "Una partida más", "Solo cinco minutos", "Cargando… siempre", "Guardado cada minuto", "Fan de los píxeles", "Retro de corazón", "Coleccionista de cartuchos", "Rey de la recreativa", "Insert coin", "Game over, otra vez", "Continuar: sí", "Nivel 99", "XP infinita", "Granjeando oro", "Domador de dragones", "Cazador de monstruos", "Superviviente nato", "Constructor de mundos", "Minero de madrugada", "Granjero feliz", "Pescador de élite", "Piloto de carreras", "Derrape perfecto", "Vuelta rápida", "Campeón de la parrilla", "Delantero estrella", "Portero imbatible", "Manos de oro", "Ninja silencioso", "Samurái errante", "Caballero oscuro", "Aventurero sin mapa", "Héroe sin capa", "Villano con estilo", "Princesa salvadora", "Fontanero valiente", "Erizo veloz", "Cazador de tesoros", "Arqueólogo intrépido", "Detective de pistas", "Rey del puzle", "Cerebro de escape room", "Ritmo en las manos", "Bailarín del arcade", "Rey del karaoke", "Mascotas al máximo", "Entrenador de criaturas", "Cazador de raros", "Domador de zombis", "Apocalipsis superado", "Última bala", "Sin munición", "Recarga épica", "Headshot de manual", "Camper legendario", "Rush sin miedo", "Clutch en el último segundo", "GG, bien jugado", "Capitán del equipo", "Jugador de la partida", "MVP de la noche", "Rey del lobby", "Leyenda del online", "Cooperativo de corazón", "Sofá y mando para dos", "Noche de pizza y mando", "Dueño del backlog", "Backlog infinito", "Mil juegos sin empezar", "Rebajas = ruina", "Jugador de fin de semana", "Madrugador del mando", "Veterano de mil partidas", "Leyenda viviente"];
+let RQ=null,PRC=null,AW=null,AYCB=null,AYOK=false;
 let WL={r:0,s:0,lc:null,inf:false},OT=[],SHOPV=false,DVRO=0;
 function dayCap(){const t=madD(0);let D;try{D=JSON.parse(ls.get("swday"))}catch(e){}D=D||{};if(D.d!==t){let n;do{n=50+Math.floor(Math.random()*31)}while(n===D.c);D={d:t,c:n};try{ls.set("swday",JSON.stringify(D))}catch(e){}}return D.c}
 const capNow=()=>dayCap()*(PR&&PR.vip?2:1);
@@ -519,7 +529,10 @@ const TPL=[["#3b82f6","#06b6d4"],["#14b8a6","#22c55e"],["#6366f1","#a855f7"],["#
 const tchip=id=>{if(!id||!TT[id-1])return"";const t=id-1,tier=t>=95?3:t>=80?2:t>=40?1:0,pl=tier===3?["#f59e0b","#fde047"]:tier===2?TPL[4+t%2]:tier===1?TPL[2+t%2]:TPL[t%2];return`<span class="tchip t${tier}" style="--c1:${pl[0]};--c2:${pl[1]}"><i>${TI[t]}</i>${esc(TT[t])}</span>`};
 const nameH=f=>"@"+esc(f.n)+(f.v?vtick:"");
 const titleH=f=>f.t?`<span class="tl">${tchip(f.t)}</span>`:"";
-async function loadWallet(){if(!U)return;try{let w=await sb.from("wallet").select("rupias,streak,last_claim,infinite").eq("user_id",U.id).maybeSingle();if(w.error)w=await sb.from("wallet").select("rupias,streak,last_claim").eq("user_id",U.id).maybeSingle();const[,t]=await Promise.all([0,sb.from("user_titles").select("title_id").eq("user_id",U.id)]);WL=w.data?{r:w.data.rupias,s:w.data.streak,lc:w.data.last_claim,inf:!!w.data.infinite}:{r:0,s:0,lc:null,inf:false};OT=(t.data||[]).map(x=>x.title_id)}catch(e){}}
+async function loadWallet(){if(!U)return;try{let w=await sb.from("wallet").select("rupias,streak,last_claim,infinite").eq("user_id",U.id).maybeSingle();if(w.error)w=await sb.from("wallet").select("rupias,streak,last_claim").eq("user_id",U.id).maybeSingle();const[,t]=await Promise.all([0,sb.from("user_titles").select("title_id").eq("user_id",U.id)]);WL=w.data?{r:w.data.rupias,s:w.data.streak,lc:w.data.last_claim,inf:!!w.data.infinite}:{r:0,s:0,lc:null,inf:false};OT=(t.data||[]).map(x=>x.title_id);
+try{const rl=await sb.rpc("rec_left");RQ=rl.error?null:rl.data}catch(e){RQ=null}
+try{const aw=await sb.from("year_awards").select("year,rank,rupias,podium").eq("user_id",U.id).order("year",{ascending:false}).limit(1);AW=(aw.data&&aw.data[0])||null;if(AW&&AW.year===YR()-1){const k="aw_"+U.id+"_"+AW.year;if(!ls.get(k)){ls.set(k,"1");setTimeout(()=>toast("🏆 Ya hay ganadores del reto "+AW.year+(AW.rupias>0?` · ¡ganaste ${AW.rupias} rupias!`:"")),1600)}}}catch(e){AW=null}
+if(WL.lc==null&&WL.s===0&&WL.r===25){const k="welc_"+U.id;if(!ls.get(k)){ls.set(k,"1");setTimeout(()=>toast("¡Bienvenido! 25 rupias de regalo 💎"),900)}}}catch(e){}}
 async function claimDay(){try{const{data,error}=await sb.rpc("claim_daily");if(error||!data)return;WL.r=data.rupias;WL.s=data.streak;WL.lc=madD(0);if(data.gained>0)toast(`+${data.gained} rupia${data.gained>1?"s":""} 💎 · racha de ${data.streak} día${data.streak>1?"s":""}`);if($("v")&&tab==="hoy")render()}catch(e){}}
 async function undoPay(){if(!last){toast("No hay nada que deshacer");return}if(!WL.inf&&WL.r<1){toast("Necesitas 1 rupia para deshacer");return}const{data,error}=await sb.rpc("buy_undo");if(error||!data){rpcFail(error);return}if(!data.ok){toast("Necesitas 1 rupia para deshacer");return}WL.r=data.rupias;undo()}
 const rpcFail=e=>toast(e&&/function|schema cache|not found/i.test(e.message||"")?"Falta ejecutar supabase-v8.sql":"No se pudo completar");
@@ -555,9 +568,9 @@ err:`<p class="intro">No se pudieron activar. Comprueba que ejecutaste supabase-
 denied:`<p class="intro">🔕 Las notificaciones están bloqueadas. Actívalas en los ajustes del navegador para este sitio.</p>`,
 ios:`<p class="intro">🔔 En iPhone: ábrela en Safari → Compartir → <b>Añadir a pantalla de inicio</b> y abre la app desde ese icono. Entonces podrás activar las notificaciones.</p>`,
 nosup:`<p class="intro">Este navegador no admite notificaciones con la app cerrada.</p>`};return m[PUSHST]||""};
-if("serviceWorker" in navigator){try{navigator.serviceWorker.addEventListener("message",e=>{const t=e.data&&e.data.omgTab;if(t&&["msg","fr","ready","hoy"].includes(t)){CH=null;tab=t;render()}})}catch(e){}
+if("serviceWorker" in navigator){try{navigator.serviceWorker.addEventListener("message",e=>{const t=e.data&&e.data.omgTab;if(t&&["msg","fr","ready","hoy","reto"].includes(t)){CH=null;tab=t;render()}})}catch(e){}
 if(location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
-if(/^#(msg|fr|ready)$/.test(location.hash)){const h=location.hash.slice(1);addEventListener("load",()=>setTimeout(()=>{if(typeof U!=="undefined"&&U){tab=h;render()}},1500))}}
+if(/^#(msg|fr|ready|reto)$/.test(location.hash)){const h=location.hash.slice(1);addEventListener("load",()=>setTimeout(()=>{if(typeof U!=="undefined"&&U){tab=h;render()}},1500))}}
 function notify(t,b){toast("🔔 "+t);if(window.Notification&&Notification.permission==="granted"&&document.hidden){try{new Notification(t,{body:b})}catch(e){}}}
 function checkNotif(){const cur=notifKeys();if(NS===null){NS=new Set(cur.keys());return}cur.forEach((v,k)=>{if(!NS.has(k)){NS.add(k);notify(v.t,v.b)}})}
 async function refreshAll(){if(!U||!PR||RFB)return;RFB=true;LASTR=Date.now();try{await loadFriends(true);await loadChat();if(CH)markRead(CH.k);checkNotif();uiRefresh()}catch(e){}finally{RFB=false}}
@@ -649,14 +662,14 @@ const ms=chatMsgs(k),stick=CHF||(innerHeight+scrollY>=document.body.scrollHeight
 $("chh").innerHTML=head;$("cbn").innerHTML=ban;$("cm").innerHTML=ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`;
 const ci=$("ci");ci.disabled=!can;ci.placeholder=can?"Escribe un mensaje…":"No puedes escribir aquí";markRead(k);
 if(stick){scrollTo(0,document.body.scrollHeight);CHF=false}}
-function amSeg(){return`<div class="seg2"><button class="${tab==="fr"?"on":""}" data-act="tab" data-t="fr">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Reto anual</button></div>`}
+function amSeg(){return`<div class="seg2"><button class="${tab==="fr"?"on":""}" data-act="tab" data-t="fr">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Ranking</button></div>`}
 /* vistas */
 const frow=(g,i)=>`<button class="row" data-act="fdet" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}${g.nt!=null?" · ⭐ "+nf(g.nt):""}</small></div><span class="go">›</span></button>`;
 const row=(g,a,i,ic)=>`<button class="row" data-act="${a}" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}</small></div><span class="go">${ic}</span></button>`;
 const tile=(c,on)=>`<button class="tile ${on?"on":""}" data-act="ctog" data-k="${c.k}" style="background:linear-gradient(145deg,${c.c[0]},${c.c[1]})"><svg viewBox="0 0 100 70">${c.s}</svg>${c.n}</button>`;
 const inp='style="width:100%;padding:13px 14px;border-radius:14px;border:0;background:var(--card);color:var(--tx);font-size:16px;margin-bottom:10px;outline:none"';
 function plist(f,own){const L=listOf(f,fseg);return`<div class="seg2"><button class="${fseg==="pl"?"on":""}" data-act="fseg" data-v="pl">Tiene ${f.d.length+f.o.length}</button><button class="${fseg==="d"?"on":""}" data-act="fseg" data-v="d">Pasados ${f.d.length}</button></div>`+(L.length?L.map((g,i)=>own?frow(g,i):row(g,"none",i,"")).join(""):`<div class="empty">Nada por aquí.</div>`)}
-function render0(){clearInterval(lk);S.done.forEach(g=>{if(!g.y)g.y=new Date().getFullYear()});saveP();const v=$("v"),nv=$("nav");
+function render0(){clearInterval(lk);S.done.forEach(g=>{if(g.y==null)g.y=new Date().getFullYear()});saveP();const v=$("v"),nv=$("nav");
 if(SV){nv.innerHTML="";v.innerHTML=`<div class="dt">Perfil compartido</div><h1>${AH(SV.a)} ${esc(SV.n)}</h1>`+plist(SV,!!P.name)+`<button class="btn" data-act="svadd" style="margin-top:12px">${P.name?"➕ Añadir a mis amigos":"Crear mi perfil y añadirlo"}</button><button class="btn ghost" data-act="svx">Cerrar</button>`+cr;return}
 if(!KEY){nv.innerHTML="";v.innerHTML=`<h1>🎮 One More Game</h1><div class="k"><p>Para cargar los juegos con sus portadas necesitas una clave gratuita de RAWG:</p><p>1. Entra en <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a> y crea tu cuenta.<br>2. Copia tu API key y pégala aquí.</p><input id="kk" placeholder="Tu API key de RAWG" autocapitalize="off" autocorrect="off"><button class="btn" data-act="savekey">Guardar y empezar</button></div>`+cr;return}
 if(!P.name){nv.innerHTML="";v.innerHTML=`<h1>🎮 Crea tu perfil</h1><p class="intro">Elige tu nombre y las consolas que tienes. Solo te recomendaré juegos de ellas, y podrás añadir más cuando quieras.</p><input id="pn" placeholder="Tu nombre" maxlength="24" ${inp}>${avPick(dav,"av")}<h4 class="h4">¿Qué consolas tienes?</h4><div class="grid">${C.map(c=>tile(c,draft.includes(c.k))).join("")}</div><button class="btn" data-act="obgo" style="margin-top:18px">Empezar</button>`+cr;return}
@@ -700,7 +713,8 @@ else if(a==="fsave"){const f=SV||FR.find(x=>x.u===FV),g=listOf(f,fseg)[+d.i];if(
 else if(a==="svadd"){if(!P.name){pend=SV;SV=null;render()}else{addFriend(SV);SV=null;tab="fr";FV=null;render()}}
 else if(a==="svx"){SV=null;render()}
 else if(a==="pick2"){const g=sres[+d.i];addL(tab,g);if(tab==="done")addL("own",g);learn(g,tab==="done"?3:2);toast("Añadido a "+N[tab]);render()}
-else if(a==="yr"){ctx.g.y=+d.y;closeS();render()}
+else if(a==="yr"){const y=+d.y,ry=parseInt(ctx.g.year)||0;if(y&&ry&&y<ry){toast("Ese juego salió en "+ry);return}if(y===YR()&&ctx.g.y!==YR()&&!doneQuota())return;ctx.g.y=y;closeS();render()}
+else if(a==="ayr"){const y=+d.y,cb=AYCB;if(y===YR()&&!doneQuota())return;AYCB=null;closeS();if(cb)cb(y)}
 else if(a==="goal")setGoal(+d.v);else if(a==="goalc")setGoal(+$("gi").value);else if(a==="goalr"){P.goals=P.goals||{};delete P.goals[YR()];render()}
 else if(a==="am"){AM=d.m;render()}
 else if(a==="login")doLogin();else if(a==="reg")doReg();else if(a==="forgot")doForgot();else if(a==="newpw")doNewPw();
@@ -745,8 +759,9 @@ else if(a==="lf"){LF=d.k;render()}
 else if(a==="mclose"){const o=$("mt");o.classList.remove("on");o.innerHTML=""}
 else if(a==="mprof"){const o=$("mt");o.classList.remove("on");o.innerHTML="";FV=d.u;fseg="pl";tab="fr";render()}
 else if(a==="rcsel"){RTO=d.u;RCL=uniq(S.done);if(!RCL.length){toast("Solo puedes recomendar juegos que te hayas pasado");return}
-$("shb").innerHTML=`<h3>¿Qué juego le recomiendas?</h3><p class="intro" style="text-align:center">Solo de los que te has pasado.</p><div style="max-height:55vh;overflow:auto">${RCL.map((g,i)=>row(g,"rcgo",i,"📨")).join("")}</div><button class="btn" data-act="close" style="margin-top:8px">Cancelar</button>`;$("sh").classList.add("on")}
+$("shb").innerHTML=`<h3>¿Qué juego le recomiendas?</h3><p class="intro" style="text-align:center">Solo de los que te has pasado. ${rqTxt()}</p><div style="max-height:55vh;overflow:auto">${RCL.map((g,i)=>row(g,"rcgo",i,"📨")).join("")}</div><button class="btn" data-act="close" style="margin-top:8px">Cancelar</button>`;$("sh").classList.add("on")}
 else if(a==="rcgo")sendRec(RTO,RCL[+d.i]);
+else if(a==="recbuy"){if(!WL.inf&&WL.r<5){toast("Te faltan "+(5-WL.r)+" rupias");return}const{data,error}=await sb.rpc("buy_recs");if(error||!data){rpcFail(error);return}if(!data.ok){toast("No tienes suficientes rupias");return}WL.r=data.rupias;RQ=data.left;toast("+5 recomendaciones");if(PRC)sendRec(PRC.to,PRC.g);else closeS()}
 else if(a==="rcpick"){if(!FR.length){toast("Aún no tienes amigos añadidos");return}
 $("shb").innerHTML=`<h3>¿A quién se lo envías?</h3><div style="max-height:55vh;overflow:auto">${FR.map(f=>`<button class="row" data-act="rcto" data-u="${f.u}"><div class="cv sm" style="background:var(--card);width:46px;height:46px;font-size:26px">${AH(f.a)}</div><div><b>${nameH(f)}</b></div><span class="go">📨</span></button>`).join("")}</div><button class="btn" data-act="close" style="margin-top:8px">Cancelar</button>`}
 else if(a==="rcto")sendRec(d.u,ctx.g);
