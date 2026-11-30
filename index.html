@@ -1104,7 +1104,7 @@ let TUI=0;
 function tutDraw(){let o=$("tut");if(!o){o=document.createElement("div");o.id="tut";document.body.appendChild(o);document.body.style.overflow="hidden"}
 const s=TUT[TUI],last=TUI===TUT.length-1;
 o.innerHTML=`${last?"":`<button class="tsk" data-act="tutskip">Saltar</button>`}<div class="tsl" key="${TUI}">${s.a}<h2>${s.h}</h2><p>${s.p}</p></div><div class="tdots">${TUT.map((_,i)=>`<i class="${i===TUI?"on":""}"></i>`).join("")}</div><button class="btn tnx" data-act="tutnext">${last?"Empezar":"Siguiente"}</button>`}
-function tutOpen(){TUI=0;tutDraw()}
+function tutOpen(){TUI=0;const k=TUT.findIndex(s=>s.zi);if(STAND&&k>=0)TUT.splice(k,1);else if(!STAND&&k<0)TUT.splice(TUT.length-1,0,{zi:1,a:`<div class="tart"><div class="tbig">📲</div><i class="tsp s2">✦</i><i class="tsp s3">✧</i></div>`,h:"Instálala en tu móvil",p:IOSD?"Para usarla a pantalla completa y recibir avisos con la app cerrada: abre la página en Safari, toca Compartir y elige «Añadir a pantalla de inicio». Luego ábrela desde ese icono. Tienes los pasos con detalle en tu perfil → Ajustes.":"Para usarla a pantalla completa y recibir avisos con la app cerrada: en Chrome toca el menú de tres puntos y elige «Instalar aplicación». Luego ábrela desde ese icono. Tienes los pasos con detalle en tu perfil → Ajustes."});tutDraw()}
 function tutClose(){const o=$("tut");if(o)o.remove();document.body.style.overflow="";if(U)ls.set("tut_"+U.id,"1")}
 function maybeTut(){if(U&&!ls.get("tut_"+U.id)&&!$("tut"))tutOpen()}
 /* tarjeta para compartir */
