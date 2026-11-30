@@ -417,16 +417,16 @@ AB=true;setErr("Creando cuenta…");const{data:ok,error:e1}=await sb.rpc("userna
 if(e1){AB=false;setErr("No se pudo comprobar el usuario. Inténtalo de nuevo.");return}if(!ok){AB=false;setErr("Ese nombre de usuario ya está cogido.");return}
 const{data,error}=await sb.auth.signUp({email:em,password:pw,options:{data:{username:un,avatar:dav,ref:ls.get("omg_ref")||""},emailRedirectTo:SITE}});AB=false;
 if(error){setErr(tr(error));return}
-if(!data.session){AM="verify";AVM="Te hemos enviado un correo a "+esc(em)+". Pulsa el enlace para confirmar tu cuenta y luego inicia sesión. Si no llega, mira en spam. Si ya tenías cuenta con ese correo, inicia sesión o recupera tu contraseña.";render()}}
+if(!data.session){ZEM=em;ZVK="s";ZRT=Date.now()+60000;AM="verify";AVM="Te hemos enviado un correo a "+esc(em)+". Pulsa el enlace para confirmar tu cuenta y luego inicia sesión. Si no llega, mira en spam. Si ya tenías cuenta con ese correo, inicia sesión o recupera tu contraseña.";render()}}
 async function doForgot(){if(AB)return;const em=$("em").value.trim();if(!em.includes("@")){setErr("Escribe tu correo.");return}
 AB=true;setErr("Enviando…");const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:SITE});AB=false;
-if(error){setErr(tr(error));return}AM="verify";AVM="Si ese correo tiene cuenta, te hemos enviado un enlace para crear una contraseña nueva. Revisa también el spam.";render()}
+if(error){setErr(tr(error));return}ZVK="f";AM="verify";AVM="Si ese correo tiene cuenta, te hemos enviado un enlace para crear una contraseña nueva. Revisa también el spam.";render()}
 async function doNewPw(){const pw=$("np").value;if(pw.length<8){setErr("Mínimo 8 caracteres.");return}
 const{error}=await sb.auth.updateUser({password:pw});if(error){setErr(tr(error));return}
 REC=false;history.replaceState(null,"",location.pathname);const{data}=await sb.auth.getSession();if(data.session&&!U)await onSession(data.session);toast("Contraseña cambiada ✅");render()}
-function authView(v){const eb=`<p class="err" id="err"></p>`,em=`<input id="em" type="email" placeholder="Correo electrónico" autocomplete="email" autocapitalize="off" ${inp}>`,pw=a=>`<input id="pw" type="password" placeholder="Contraseña" autocomplete="${a}" ${inp}>`;
-if(AM==="verify"){v.innerHTML=`<h1>📬 Revisa tu correo</h1><p class="intro">${AVM}</p><button class="btn" data-act="am" data-m="login">Volver a iniciar sesión</button>`+cr;return}
-if(AM==="reg"){v.innerHTML=`<h1>Crear cuenta</h1><p class="intro">Elige un nombre de usuario: así te encontrarán tus amigos.</p>${eb}<input id="un" placeholder="Nombre de usuario" maxlength="20" autocapitalize="off" autocomplete="username" ${inp}>${em}${pw("new-password")}${avPickFree()}<button class="btn" data-act="reg">Crear cuenta</button><button class="btn ghost" data-act="am" data-m="login">Ya tengo cuenta</button>`+cr;return}
+function authView(v){const eb=`<p class="err" id="err"></p>`,em=`<input id="em" type="email" placeholder="Correo electrónico" autocomplete="email" autocapitalize="off" ${inp}>`,pw=a=>`<input id="pw" type="password" placeholder="${a==="new-password"?"Contraseña (mínimo 8 caracteres)":"Contraseña"}" autocomplete="${a}" ${inp}>${ZPE}`;
+if(AM==="verify"){v.innerHTML=`<h1>📬 Revisa tu correo</h1><p class="intro">${AVM}</p>${ZRB()}<button class="btn" data-act="am" data-m="login">Volver a iniciar sesión</button>`+cr;return}
+if(AM==="reg"){v.innerHTML=`<h1>Crear cuenta</h1><p class="intro">Elige un nombre de usuario: así te encontrarán tus amigos.</p>${eb}<input id="un" placeholder="Nombre de usuario (letras, números y _)" maxlength="20" autocapitalize="off" autocomplete="username" ${inp}>${em}${pw("new-password")}${avPickFree()}<button class="btn" data-act="reg">Crear cuenta</button><button class="btn ghost" data-act="am" data-m="login">Ya tengo cuenta</button>`+cr;return}
 if(AM==="forgot"){v.innerHTML=`<h1>Recuperar contraseña</h1><p class="intro">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>${eb}${em}<button class="btn" data-act="forgot">Enviar enlace</button><button class="btn ghost" data-act="am" data-m="login">Volver</button>`+cr;return}
 v.innerHTML=loginHero()+`<h1>🎮 One More Game</h1><p class="intro">Inicia sesión para guardar tu biblioteca y jugar con tus amigos.</p>${eb}${em}${pw("current-password")}<button class="btn" data-act="login">Entrar</button><button class="btn ghost" data-act="am" data-m="forgot">He olvidado mi contraseña</button><button class="btn ghost" data-act="am" data-m="reg">Crear cuenta</button>`+cr}
 function frCloud(v){const inc=FQ.filter(f=>!f.mine&&f.status==="pending"),out=FQ.filter(f=>f.mine&&f.status==="pending"),av=a=>`<div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(a)}</div>`;
@@ -1525,6 +1525,15 @@ document.body.appendChild(o);
 $("zcp").onclick=async()=>{try{await navigator.clipboard.writeText(u);$("zcp").textContent="✓ Enlace copiado"}catch(_){const r=document.createRange();r.selectNodeContents(o.querySelector("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("zcp").textContent="Selecciónalo y cópialo"}};
 $("zgo2").onclick=()=>{ls.set("zdesk","1");o.remove()}
 }catch(e){}})();
+
+/* ===== registro: reenviar correo y mostrar contraseña ===== */
+let ZEM="",ZVK="",ZRT=0;
+const ZRB=()=>{if(ZVK!=="s"||!ZEM)return"";const w=Math.ceil((ZRT-Date.now())/1e3);return`<button class="btn" data-act="zres" ${w>0?"disabled":""} style="background:var(--bg);color:var(--tx)">${w>0?"Reenviar correo ("+w+" s)":"📩 Reenviar correo"}</button>`};
+const ZPE=`<button type="button" data-act="zpw" style="display:block;background:none;border:0;color:var(--mu);font-size:13px;font-weight:600;padding:0 0 12px;margin:-2px 0 0;cursor:pointer">👁 Mostrar contraseña</button>`;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+if(a==="zpw"){const i=$("pw");if(i){const s=i.type==="password";i.type=s?"text":"password";b.textContent=s?"🙈 Ocultar contraseña":"👁 Mostrar contraseña"}}
+else if(a==="zres"&&ZEM&&Date.now()>=ZRT){ZRT=Date.now()+60000;try{const{error}=await sb.auth.resend({type:"signup",email:ZEM,options:{emailRedirectTo:SITE}});toast(error?"No se pudo reenviar. Inténtalo en un minuto.":"Correo reenviado ✅")}catch(_){toast("No se pudo reenviar.")}
+render();const t=setInterval(()=>{if(Date.now()>=ZRT||ZVK!=="s"||AM!=="verify"){clearInterval(t);if(AM==="verify")render()}else render()},1000)}});
 
 </script>
 </body></html>
