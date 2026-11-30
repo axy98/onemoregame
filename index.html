@@ -1176,7 +1176,7 @@ async function refreshAll(){if(!U||!PR||RFB)return;RFB=true;LASTR=Date.now();try
 const qRefresh=()=>{clearTimeout(qT);qT=setTimeout(refreshAll,350)};
 function uiRefresh(){if(!U||!PR)return;if(tab==="msg"&&CH){chatUpdate();addBadges();return}
 const ae=document.activeElement,typing=ae&&["rq","gq","fq","avq","n","kk","em","pw","un","np","nu","dc","fl","ci"].includes(ae.id);
-if(["msg","ready","fr","reto"].includes(tab)&&!typing&&!$("sh").classList.contains("on")&&!$("dv").classList.contains("on"))render();else addBadges()}
+if(["msg","ready","fr","reto"].includes(tab)&&!typing&&!$("sh").classList.contains("on")&&!$("dv").classList.contains("on")){const v=$("v");if(v){v.classList.remove("vin");clearTimeout(v._vt)}render()}else addBadges()}
 function startRT(){if(!sb||!U)return;if(PUSHU!==U.id){PUSHU=U.id;pushSync(false)}if(!RT){try{const ch=sb.channel("omg-"+U.id);
 ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},p=>{const r=p.new;if(r&&r.id){MSGM.set(r.id,r);if(CH&&msgKey(r)===CH.k)markRead(CH.k);checkNotif();uiRefresh();if(pinfo(r.from_user).n==="?")qRefresh()}});
 ["group_members","groups","recommendations","friendships","ready_status"].forEach(t=>ch.on("postgres_changes",{event:"*",schema:"public",table:t},()=>qRefresh()));
