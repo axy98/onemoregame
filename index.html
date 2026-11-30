@@ -1575,5 +1575,14 @@ setInterval(()=>{if(document.visibilityState==="visible")ZVC()},300000);
 function ZAV(){$("shb").innerHTML=`<h3>Elige tu icono</h3><div id="zavw">${avPickX(P.av)}</div><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on");setTimeout(()=>{try{avPerf()}catch(_){}const o=document.querySelector("#zavw .on");if(o&&o.scrollIntoView)o.scrollIntoView({block:"center"})},40)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zav']");if(b)ZAV()});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("zav")){e.preventDefault();ZAV()}});
+/* ===== al abrir una hoja o aviso, lo de detrás no se desliza ===== */
+(function(){const st=document.createElement("style");st.textContent=`body.zlock{overflow:hidden}#sh,#mt{overscroll-behavior:contain}`;document.head.appendChild(st);
+const ov=()=>{const a=document.getElementById("sh"),b=document.getElementById("mt");return(a&&a.classList.contains("on"))?a:(b&&b.classList.contains("on"))?b:null};
+const sync=()=>document.body.classList.toggle("zlock",!!ov());
+["sh","mt"].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:["class"]})});sync();
+const canScroll=(el,root)=>{while(el&&el!==root){if(el.nodeType===1&&el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==="auto"||o==="scroll")return true}el=el.parentElement}return false};
+document.addEventListener("touchmove",e=>{const o=ov();if(!o)return;if(canScroll(e.target,o))return;e.preventDefault()},{passive:false});
+document.addEventListener("wheel",e=>{const o=ov();if(!o)return;if(canScroll(e.target,o))return;e.preventDefault()},{passive:false})})();
+
 </script>
 </body></html>
