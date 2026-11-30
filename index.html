@@ -1088,8 +1088,8 @@ const streakNext=()=>{const m=SMIL.find(x=>x[0]>WL.s);return m?{at:m[0],gain:m[1
 async function claimStreak(){try{const{data,error}=await sb.rpc("claim_streak_bonus");if(error||!data||!data.gained)return;WL.r=data.rupias;toast(`🔥 ¡${data.milestone} días de racha! +${data.gained} rupias`);hap([30,40,30]);render()}catch(e){}}
 /* invitaciones */
 async function redeemRef(){if(!U)return;const k="omg_red_"+U.id;if(ls.get(k))return;const ref=(U.user_metadata&&U.user_metadata.ref)||ls.get("omg_ref"),rn=(U.user_metadata&&U.user_metadata.ref_name)||"";ls.set(k,"1");if((!ref&&!rn)||ref===U.id)return;
-try{let{data}=ref?await sb.rpc("redeem_invite",{inviter_id:ref}):{data:null};if((!data||!data.ok)&&rn&&!(data&&data.err==="ya"))data=(await sb.rpc("redeem_invite_by_username",{u:rn})).data;ls.set("omg_ref","");if(data&&data.ok){ls.set("zinv_ok","1");toast("🎁 ¡Ya sois amigos! Cuando termines 3 juegos, os llegan 30 rupias a los dos");loadFriends(true);render()}}catch(e){}}
-const inviteCard=()=>`<div class="hero2" style="margin:14px 0"><b>🎁 Invita a un amigo</b><p style="margin:6px 0 10px;color:var(--mu)">Cuando se registre con tu enlace os hacéis amigos al instante, y cuando termine 3 juegos los dos ganáis ${rp(30)}.${INVN?`<br><small>Has invitado a ${INVN} amigo${INVN===1?"":"s"} 🎉</small>`:""}</p><button class="btn" data-act="invite" style="margin:0">Invitar con mi enlace</button></div>`;
+try{let{data}=ref?await sb.rpc("redeem_invite",{inviter_id:ref}):{data:null};if((!data||!data.ok)&&rn&&!(data&&data.err==="ya"))data=(await sb.rpc("redeem_invite_by_username",{u:rn})).data;ls.set("omg_ref","");if(data&&data.ok){ls.set("zinv_ok","1");toast("🎁 ¡Ya sois amigos! Cuando llegues a 3 días de racha, os llegan 30 rupias a los dos");loadFriends(true);render()}}catch(e){}}
+const inviteCard=()=>`<div class="hero2" style="margin:14px 0"><b>🎁 Invita a un amigo</b><p style="margin:6px 0 10px;color:var(--mu)">Cuando se registre con tu enlace os hacéis amigos al instante, y cuando lleve 3 días de racha los dos ganáis ${rp(30)}.${INVN?`<br><small>Has invitado a ${INVN} amigo${INVN===1?"":"s"} 🎉</small>`:""}</p><button class="btn" data-act="invite" style="margin:0">Invitar con mi enlace</button></div>`;
 async function inviteShare(){const url=SITE+"?ref="+U.id,text="Descubre qué jugar con Ludora 🎮 Únete con mi enlace y los dos ganamos 30 rupias:";
 try{if(navigator.share){await navigator.share({title:"Ludora",text,url});return}}catch(e){if(e.name==="AbortError")return}
 try{await navigator.clipboard.writeText(text+" "+url);toast("Enlace de invitación copiado")}catch(e){prompt("Copia tu enlace:",url)}}
@@ -1589,12 +1589,12 @@ document.addEventListener("wheel",e=>{const o=ov();if(!o)return;if(canScroll(e.t
 
 /* ===== canjear invitación escribiendo el usuario (primeros 3 días) ===== */
 function ZINVB(){try{if(!U||!U.created_at||ls.get("zinv_ok"))return"";if(Date.now()-new Date(U.created_at)>2.9*864e5)return"";
-return`<h4 class="h4">¿Te invitó alguien?</h4><p class="intro">Escribe su usuario y os hacéis amigos al instante; cuando termines 3 juegos los dos ganáis ${rp(30)}. Solo en tus primeros días.</p><p class="err" id="zinverr"></p><input id="zinv" placeholder="Usuario de quien te invitó" maxlength="20" autocapitalize="off" autocomplete="off" ${inp}><button class="btn" data-act="zinvgo">Canjear invitación</button>`}catch(_){return""}}
+return`<h4 class="h4">¿Te invitó alguien?</h4><p class="intro">Escribe su usuario y os hacéis amigos al instante; cuando llegues a 3 días de racha los dos ganáis ${rp(30)}. Solo en tus primeros días.</p><p class="err" id="zinverr"></p><input id="zinv" placeholder="Usuario de quien te invitó" maxlength="20" autocapitalize="off" autocomplete="off" ${inp}><button class="btn" data-act="zinvgo">Canjear invitación</button>`}catch(_){return""}}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zinvgo']");if(!b)return;const i=$("zinv"),er=$("zinverr");const u=((i&&i.value)||"").trim().toLowerCase().replace(/^@/,"").replace(/[^a-z0-9_]/g,"");
 if(u.length<3){if(er)er.textContent="Escribe el usuario completo.";return}
 if(er)er.textContent="Comprobando…";const{data,error}=await sb.rpc("redeem_invite_by_username",{u});
 if(error||!data){if(er)er.textContent="No se pudo canjear. Inténtalo de nuevo.";return}
-if(data.ok){ls.set("zinv_ok","1");toast("🎁 ¡Ya sois amigos! Cuando termines 3 juegos, os llegan 30 rupias a los dos");try{loadFriends(true)}catch(_){}render();return}
+if(data.ok){ls.set("zinv_ok","1");toast("🎁 ¡Ya sois amigos! Cuando llegues a 3 días de racha, os llegan 30 rupias a los dos");try{loadFriends(true)}catch(_){}render();return}
 const m={nouser:"No existe ese usuario.",ya:"Ya has canjeado una invitación.",antigua:"Tu cuenta ya tiene más de 3 días.",tope:"Esa persona ya ha invitado a todos los que podía."};if(er)er.textContent=m[data.err]||"No se pudo canjear la invitación."});
 </script>
 </body></html>
