@@ -975,7 +975,7 @@ const awList=()=>((AW&&AW.podium)||[]).map((e,i)=>{const p=pinfo(e.user_id);retu
 async function awOpen(){if(!U)return;AWB=null;await awLoad();if(!AW||!(AW.podium||[]).length){toast("Todavía no hay ganadores del reto");return}
 const L=awList(),ord=[L[1],L[0],L[2]].filter(Boolean),conf=["🎉","✨","🏆","⭐","🎊"].map((e,i)=>`<span class="cf" style="left:${8+i*20}%;animation-delay:-${i*.8}s">${e}</span>`).join("");
 const mine=AW.rupias>0?`¡Quedaste ${AW.rank}.º y ganaste ${rp(AW.rupias)}!`:`Tu puesto: ${AW.rank}.º`;
-$("shb").innerHTML=`<div class="awc">${conf}<h3>🏆 Reto ${AW.year}</h3><p>Ganadores entre amigos</p><div class="pod">${ord.map(e=>`<div class="pc r${e.r}"><b>@${esc(e.n)}${e.me?" (tú)":""}</b><div class="cv">${AH(e.a)}</div><small>${e.c} juego${e.c===1?"":"s"}</small><div class="pb">${e.r}</div><div class="pz">+${rp(e.pr)}</div></div>`).join("")}</div><p style="margin-top:14px;font-weight:700;opacity:1">${mine}</p></div><button class="btn" data-act="awshare">📤 Compartir podio</button><button class="btn" data-act="awdl" style="background:var(--card);color:var(--tx)">⬇️ Descargar imagen</button><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on");try{ls.set("aw_"+U.id+"_"+AW.year,"1")}catch(e){}hap&&hap(12)}
+$("shb").innerHTML=`<div class="awc">${conf}<h3>🏆 Reto ${AW.year}</h3><p>Ganadores entre amigos</p><div class="pod">${ord.map(e=>`<div class="pc r${e.r}"><b>@${esc(e.n)}${e.me?" (tú)":""}</b><div class="cv">${AH(e.a)}</div><small>${e.c} juego${e.c===1?"":"s"}</small><div class="pb">${e.r}</div><div class="pz">+${rp(e.pr)}</div></div>`).join("")}</div><p style="margin-top:14px;font-weight:700;opacity:1">${mine}</p></div><button class="btn" data-act="awshare">📤 Compartir podio</button><button class="btn" data-act="awdl" style="background:var(--card);color:var(--tx)">⬇️ Descargar imagen</button><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on");try{ls.set("aw_"+U.id+"_"+AW.year,"1")}catch(e){}hap&&hap(12);awBlob(1)}
 async function awDraw(){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d"),L=awList();
 const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1e1b4b");bg.addColorStop(.55,"#6d28d9");bg.addColorStop(1,"#db2777");c.fillStyle=bg;c.fillRect(0,0,W,H);
 c.fillStyle="rgba(255,255,255,.08)";[[120,160,90],[960,300,60],[900,1180,120],[90,1100,70]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
@@ -996,10 +996,11 @@ c.fillStyle="rgba(0,0,0,.35)";rrect(c,x-105,base+36,210,70,35);c.fill();gem(x-52
 c.fillStyle="#fff";c.font="700 40px system-ui,sans-serif";c.fillText(AW.rupias>0?`Yo quedé ${AW.rank}.º y gané ${AW.rupias} rupias`:`Yo quedé en el puesto ${AW.rank}`,W/2,1230);
 c.fillStyle="rgba(255,255,255,.7)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Juegas conmigo?  ·  axy98.github.io/onemoregame",W/2,1302);
 return cv}
-async function awBlob(){if(AWB)return AWB;toast("Creando imagen…");const cv=await awDraw();AWB=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});return AWB}
+async function awBlob(q){if(AWB)return AWB;if(!q)toast("Creando imagen…");const cv=await awDraw();AWB=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});return AWB}
 async function awShare(){const b=await awBlob();if(!b){toast("No se pudo crear la imagen");return}const f=new File([b],"podio-reto.png",{type:"image/png"});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Ganadores del reto "+AW.year+" 🏆 One More Game"});return}}catch(e){if(e.name==="AbortError")return}awDl()}
-async function awDl(){const b=await awBlob();if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="podio-reto.png";document.body.appendChild(a);a.click();a.remove();toast("Imagen descargada")}
+function awSave(b){const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download="podio-reto.png";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);toast("Imagen descargada")}
+function awDl(){if(AWB){awSave(AWB);return}awBlob().then(b=>{if(b)awSave(b)})}
 /* v17: deslizar desde el borde izquierdo = volver atrás */
 function goBack(){if($("tut"))return false;
 const sh=$("sh");if(sh&&sh.classList.contains("on")){closeS();return true}
