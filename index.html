@@ -962,7 +962,7 @@ return cv}
 async function cardOpen(){const Y=YR();if(!uniq(S.done.filter(g=>g.y===Y)).length){toast("Marca algún juego como pasado este año para crear tu tarjeta");return}
 toast("Creando tu tarjeta…");let cv=await drawCard(),blob=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});
 if(!blob){toast("No se pudo crear la tarjeta");return}CARDB=blob;const url=URL.createObjectURL(blob);
-$("shb").innerHTML=`<h3>Mi año en juegos</h3><img src="${url}" alt="Tarjeta" style="width:100%;border-radius:18px;margin:6px 0 10px"><button class="btn" data-act="cardshare">📤 Compartir</button><button class="btn" data-act="carddl" style="background:var(--card);color:var(--tx)">⬇️ Descargar imagen</button><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on")}
+$("shb").innerHTML=`<h3>Mi año en juegos</h3><img src="${url}" alt="Tarjeta" style="width:100%;border-radius:18px;margin:6px 0 10px"><button class="btn" data-act="cardshare">📤 Compartir</button><button class="btn" data-act="carddl" style="background:var(--card);color:var(--tx)">⬇️ Guardar en fotos</button><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on")}
 async function cardShare(){if(!CARDB)return;const f=new File([CARDB],"mi-ano-en-juegos.png",{type:"image/png"});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Mi año en juegos 🎮 One More Game"});return}}catch(e){if(e.name==="AbortError")return}cardDl()}
 function cardDl(){if(!CARDB)return;const a=document.createElement("a");a.href=URL.createObjectURL(CARDB);a.download="mi-ano-en-juegos.png";document.body.appendChild(a);a.click();a.remove();toast("Imagen descargada")}
@@ -1000,7 +1000,8 @@ async function awBlob(q){if(AWB)return AWB;if(!q)toast("Creando imagen…");cons
 async function awShare(){const b=await awBlob();if(!b){toast("No se pudo crear la imagen");return}const f=new File([b],"podio-reto.png",{type:"image/png"});
 try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Ganadores del reto "+AW.year+" 🏆 One More Game"});return}}catch(e){if(e.name==="AbortError")return}awDl()}
 function awSave(b){const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download="podio-reto.png";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);toast("Imagen descargada")}
-function awDl(){if(AWB){awSave(AWB);return}awBlob().then(b=>{if(b)awSave(b)})}
+const awIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function awDl(){const go=b=>{if(!b)return;if(awIOS()&&navigator.canShare){const f=new File([b],"podio-reto.png",{type:"image/png"});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});toast("Elige «Guardar imagen»");return}}awSave(b)};if(AWB)go(AWB);else awBlob().then(go)}
 /* v17: deslizar desde el borde izquierdo = volver atrás */
 function goBack(){if($("tut"))return false;
 const sh=$("sh");if(sh&&sh.classList.contains("on")){closeS();return true}
