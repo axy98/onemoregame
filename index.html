@@ -2,7 +2,7 @@
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#e60012"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
-<title>One More Game</title>
+<title>Ludora</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 <style>
 :root{--bg:#f2f2f7;--card:#fff;--tx:#111114;--mu:#6e6e78;--ac:#e60012;--bd:rgba(0,0,0,.08);--bar:rgba(255,255,255,.85)}
@@ -162,7 +162,7 @@ small.pg,.pg{color:#16a34a;font-weight:700}
 #splash .bar{width:190px;height:7px;border-radius:7px;background:rgba(255,255,255,.28);overflow:hidden}#splash .bar i{display:block;height:100%;width:8%;border-radius:7px;background:#fff;transition:width .35s ease-out;animation:spl 2.2s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes spb{50%{transform:translateY(-6px) scale(1.04)}}@keyframes spl{to{width:88%}}
 </style></head><body>
-<div id="splash"><img src="icon-192.png" alt=""><b>One More Game</b><small>Un juego más…</small><div class="bar"><i></i></div></div>
+<div id="splash"><img src="icon-192.png" alt=""><b>Ludora</b><small>Un juego más…</small><div class="bar"><i></i></div></div>
 <div id="v"></div><nav><div id="nav"></div></nav>
 <div id="dv"></div><div id="mt"></div><div id="sh"><div class="s" id="shb"></div></div><div id="tt"></div>
 <script>
@@ -429,7 +429,7 @@ function authView(v){const eb=`<p class="err" id="err"></p>`,em=`<input id="em" 
 if(AM==="verify"){v.innerHTML=`<h1>📬 Revisa tu correo</h1><p class="intro">${AVM}</p>${ZRB()}<button class="btn" data-act="am" data-m="login">Volver a iniciar sesión</button>`+cr;return}
 if(AM==="reg"){v.innerHTML=`<h1>Crear cuenta</h1><p class="intro">Elige un nombre de usuario: así te encontrarán tus amigos.</p>${eb}<input id="un" placeholder="Nombre de usuario (letras, números y _)" maxlength="20" autocapitalize="off" autocomplete="username" ${inp}>${em}${pw("new-password")}${avPickFree()}<label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mu);margin:2px 0 12px;line-height:1.4"><input type="checkbox" id="zok" style="width:20px;height:20px;flex:none;margin-top:1px"><span>Tengo 18 años o más y acepto los <a href="terminos.html" target="_blank" rel="noopener" style="color:var(--ac)">Términos de uso</a> y la <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--ac)">Política de privacidad</a>.</span></label><button class="btn" data-act="reg">Crear cuenta</button><button class="btn ghost" data-act="am" data-m="login">Ya tengo cuenta</button>`+cr;return}
 if(AM==="forgot"){v.innerHTML=`<h1>Recuperar contraseña</h1><p class="intro">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>${eb}${em}<button class="btn" data-act="forgot">Enviar enlace</button><button class="btn ghost" data-act="am" data-m="login">Volver</button>`+cr;return}
-v.innerHTML=loginHero()+`<h1>🎮 One More Game</h1><p class="intro">Inicia sesión para guardar tu biblioteca y jugar con tus amigos.</p>${eb}${em}${pw("current-password")}<button class="btn" data-act="login">Entrar</button><button class="btn ghost" data-act="am" data-m="forgot">He olvidado mi contraseña</button><button class="btn ghost" data-act="am" data-m="reg">Crear cuenta</button>`+cr}
+v.innerHTML=loginHero()+`<h1>🎮 Ludora</h1><p class="intro">Inicia sesión para guardar tu biblioteca y jugar con tus amigos.</p>${eb}${em}${pw("current-password")}<button class="btn" data-act="login">Entrar</button><button class="btn ghost" data-act="am" data-m="forgot">He olvidado mi contraseña</button><button class="btn ghost" data-act="am" data-m="reg">Crear cuenta</button>`+cr}
 function frCloud(v){const inc=FQ.filter(f=>!f.mine&&f.status==="pending"),out=FQ.filter(f=>f.mine&&f.status==="pending"),av=a=>`<div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(a)}</div>`;
 v.innerHTML=`<h1>Amigos</h1><p class="intro">Tu usuario es <b>@${esc(P.name)}</b>. Busca a tus amigos por su nombre de usuario.</p><div class="add"><input id="fq" placeholder="Buscar usuario…" autocapitalize="off" autocomplete="off"></div><div id="fres"></div>${inviteCard()}${matchSec()}`
 +(inc.length?`<h4 class="h4">Solicitudes recibidas</h4>`+inc.map(f=>`<div class="row">${av(f.p.avatar)}<div><b>@${esc(f.p.username)}</b></div><span class="go"><button class="mini2" data-act="facc" data-id="${f.id}">Aceptar</button> <button class="mini2 gr" data-act="frej" data-id="${f.id}">✕</button></span></div>`).join(""):"")
@@ -1090,12 +1090,12 @@ async function claimStreak(){try{const{data,error}=await sb.rpc("claim_streak_bo
 async function redeemRef(){if(!U)return;const k="omg_red_"+U.id;if(ls.get(k))return;const ref=(U.user_metadata&&U.user_metadata.ref)||ls.get("omg_ref");ls.set(k,"1");if(!ref||ref===U.id)return;
 try{const{data}=await sb.rpc("redeem_invite",{inviter_id:ref});ls.set("omg_ref","");if(data&&data.ok){WL.r=data.rupias;toast("🎁 +30 rupias por la invitación. ¡Ya sois amigos!");loadFriends(true);render()}}catch(e){}}
 const inviteCard=()=>`<div class="hero2" style="margin:14px 0"><b>🎁 Invita a un amigo</b><p style="margin:6px 0 10px;color:var(--mu)">Cuando se registre con tu enlace, los dos ganáis ${rp(30)} y os hacéis amigos al instante.${INVN?`<br><small>Has invitado a ${INVN} amigo${INVN===1?"":"s"} 🎉</small>`:""}</p><button class="btn" data-act="invite" style="margin:0">Invitar con mi enlace</button></div>`;
-async function inviteShare(){const url=SITE+"?ref="+U.id,text="Descubre qué jugar con One More Game 🎮 Únete con mi enlace y los dos ganamos 30 rupias:";
-try{if(navigator.share){await navigator.share({title:"One More Game",text,url});return}}catch(e){if(e.name==="AbortError")return}
+async function inviteShare(){const url=SITE+"?ref="+U.id,text="Descubre qué jugar con Ludora 🎮 Únete con mi enlace y los dos ganamos 30 rupias:";
+try{if(navigator.share){await navigator.share({title:"Ludora",text,url});return}}catch(e){if(e.name==="AbortError")return}
 try{await navigator.clipboard.writeText(text+" "+url);toast("Enlace de invitación copiado")}catch(e){prompt("Copia tu enlace:",url)}}
 /* tutorial */
 const TUT=[
-{a:`<div class="tart"><div class="tbig">🎮</div><i class="tsp s1">✦</i><i class="tsp s2">✧</i><i class="tsp s3">✦</i></div>`,h:"Bienvenido a One More Game",p:"Cada día te enseño juegos de tus consolas. Tú decides con un gesto cuáles guardar, cuáles ya tienes y cuáles no te interesan. Siempre habrá «un juego más» por descubrir."},
+{a:`<div class="tart"><div class="tbig">🎮</div><i class="tsp s1">✦</i><i class="tsp s2">✧</i><i class="tsp s3">✦</i></div>`,h:"Bienvenido a Ludora",p:"Cada día te enseño juegos de tus consolas. Tú decides con un gesto cuáles guardar, cuáles ya tienes y cuáles no te interesan. Siempre habrá «un juego más» por descubrir."},
 {a:`<div class="tart"><div class="tgest"><div class="tcard">🎮</div><b class="g1">→ Guardar</b><b class="g2">← No me interesa</b><b class="g3">↓ Ya lo tengo</b><b class="g4">↑ Ya me lo pasé</b></div></div>`,h:"Desliza para decidir",p:"Toca la tarjeta para ver la descripción y las capturas del juego. Cada día tienes un número distinto de juegos; cuando se acaban, vuelven mañana."},
 {a:`<div class="tart"><div class="tbig">📚</div><div class="tchips"><span>Tengo</span><span>Pasados</span><span>Guardados</span></div></div>`,h:"Tu biblioteca y tus gustos",p:"Todo lo que marcas se ordena por consola. Cuantos más juegos valores (nota de 0 a 10), mejor aprende la app lo que te gusta y más aciertan las recomendaciones."},
 {a:`<div class="tart"><div class="tbig">👥</div><i class="tsp s1">🏆</i><i class="tsp s3">💬</i></div>`,h:"Juega con amigos",p:"Añade amigos o invítalos con tu enlace. Recomiéndales juegos (hasta 5 al día), chatea, avisa con PLAYER READY cuando quieras jugar y compite en el Ranking del año: el 1 de enero hay premios para el podio."},
@@ -1119,7 +1119,7 @@ async function drawCard(){const Y=YR(),mine=uniq(S.done.filter(g=>g.y===Y)),n=mi
 const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
 const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1e1b4b");bg.addColorStop(.55,"#6d28d9");bg.addColorStop(1,"#db2777");c.fillStyle=bg;c.fillRect(0,0,W,H);
 c.fillStyle="rgba(255,255,255,.08)";[[120,160,90],[960,300,60],[900,1180,120],[90,1100,70]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
-c.textAlign="center";c.fillStyle="rgba(255,255,255,.8)";c.font="700 34px system-ui,sans-serif";c.fillText("🎮  ONE MORE GAME",W/2,92);
+c.textAlign="center";c.fillStyle="rgba(255,255,255,.8)";c.font="700 34px system-ui,sans-serif";c.fillText("🎮  LUDORA",W/2,92);
 const av=await avImgC(P.av),cx=W/2,cy=270,R=120;c.save();c.beginPath();c.arc(cx,cy,R+10,0,7);c.fillStyle="#fbbf24";c.fill();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();
 if(av)c.drawImage(av,cx-R,cy-R,R*2,R*2);else{c.fillStyle="#312e81";c.fillRect(cx-R,cy-R,R*2,R*2);c.fillStyle="#fff";c.font="110px system-ui,sans-serif";c.textBaseline="middle";c.fillText(String(P.av).startsWith("p:")||String(P.av).startsWith("a:")?"🎮":String(P.av),cx,cy);c.textBaseline="alphabetic"}c.restore();
 c.fillStyle="#fff";c.font="800 62px system-ui,sans-serif";c.fillText("@"+P.name,W/2,480);
@@ -1143,7 +1143,7 @@ toast("Creando tu tarjeta…");let cv=await drawCard(),blob=await new Promise(r=
 if(!blob){toast("No se pudo crear la tarjeta");return}CARDB=blob;const url=URL.createObjectURL(blob);
 $("shb").innerHTML=`<h3>Mi año en juegos</h3><img src="${url}" alt="Tarjeta" style="width:100%;border-radius:18px;margin:6px 0 10px"><button class="btn" data-act="cardshare">📤 Compartir</button><button class="btn" data-act="carddl" style="background:var(--card);color:var(--tx)">⬇️ Guardar en fotos</button><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on")}
 async function cardShare(){if(!CARDB)return;const f=new File([CARDB],"mi-ano-en-juegos.png",{type:"image/png"});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Mi año en juegos 🎮 One More Game"});return}}catch(e){if(e.name==="AbortError")return}cardDl()}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Mi año en juegos 🎮 Ludora"});return}}catch(e){if(e.name==="AbortError")return}cardDl()}
 function cardDl(){if(!CARDB)return;const a=document.createElement("a");a.href=URL.createObjectURL(CARDB);a.download="mi-ano-en-juegos.png";document.body.appendChild(a);a.click();a.remove();toast("Imagen descargada")}
 const cardBtn=()=>`<button class="btn" data-act="cardopen">🎴 Mi tarjeta del año</button><button class="btn" data-act="wkopen" style="background:var(--card);color:var(--tx)">📅 Mi semana en juegos</button>`;
 
@@ -1158,7 +1158,7 @@ $("shb").innerHTML=`<div class="awc">${conf}<h3>🏆 Reto ${AW.year}</h3><p>Gana
 async function awDraw(){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d"),L=awList();
 const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#1e1b4b");bg.addColorStop(.55,"#6d28d9");bg.addColorStop(1,"#db2777");c.fillStyle=bg;c.fillRect(0,0,W,H);
 c.fillStyle="rgba(255,255,255,.08)";[[120,160,90],[960,300,60],[900,1180,120],[90,1100,70]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
-c.textAlign="center";c.fillStyle="rgba(255,255,255,.8)";c.font="700 34px system-ui,sans-serif";c.fillText("🎮  ONE MORE GAME",W/2,92);
+c.textAlign="center";c.fillStyle="rgba(255,255,255,.8)";c.font="700 34px system-ui,sans-serif";c.fillText("🎮  LUDORA",W/2,92);
 c.fillStyle="#fde047";c.font="900 96px system-ui,sans-serif";c.fillText("🏆 RETO "+AW.year,W/2,215);
 c.fillStyle="#fff";c.font="600 42px system-ui,sans-serif";c.fillText("Ganadores entre amigos",W/2,280);
 const cols=[[L[1],200,300,"#f1f5f9","#94a3b8"],[L[0],540,380,"#fde047","#f59e0b"],[L[2],880,240,"#fdba74","#c2410c"]].filter(x=>x[0]);
@@ -1177,7 +1177,7 @@ c.fillStyle="rgba(255,255,255,.7)";c.font="600 30px system-ui,sans-serif";c.fill
 return cv}
 async function awBlob(q){if(AWB)return AWB;if(!q)toast("Creando imagen…");const cv=await awDraw();AWB=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});return AWB}
 async function awShare(){const b=await awBlob();if(!b){toast("No se pudo crear la imagen");return}const f=new File([b],"podio-reto.png",{type:"image/png"});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Ganadores del reto "+AW.year+" 🏆 One More Game"});return}}catch(e){if(e.name==="AbortError")return}awDl()}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Ganadores del reto "+AW.year+" 🏆 Ludora"});return}}catch(e){if(e.name==="AbortError")return}awDl()}
 function awSave(b){const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download="podio-reto.png";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);toast("Imagen descargada")}
 const awIOS=()=>/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 function awDl(){const go=b=>{if(!b)return;if(awIOS()&&navigator.canShare){const f=new File([b],"podio-reto.png",{type:"image/png"});if(navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});toast("Elige «Guardar imagen»");return}}awSave(b)};if(AWB)go(AWB);else awBlob().then(go)}
@@ -1191,7 +1191,7 @@ let WKB=null;
 async function wkDraw(){const o=wkGet(),W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const c=cv.getContext("2d");
 const bg=c.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#0c4a6e");bg.addColorStop(.55,"#6d28d9");bg.addColorStop(1,"#db2777");c.fillStyle=bg;c.fillRect(0,0,W,H);
 c.fillStyle="rgba(255,255,255,.08)";[[120,160,90],[960,300,60],[900,1180,120],[90,1100,70]].forEach(([x,y,r])=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()});
-c.textAlign="center";c.fillStyle="rgba(255,255,255,.8)";c.font="700 34px system-ui,sans-serif";c.fillText("🎮  ONE MORE GAME",W/2,92);
+c.textAlign="center";c.fillStyle="rgba(255,255,255,.8)";c.font="700 34px system-ui,sans-serif";c.fillText("🎮  LUDORA",W/2,92);
 const av=await avImgC(P.av),cx=W/2,cy=250,R=110;c.save();c.beginPath();c.arc(cx,cy,R+10,0,7);c.fillStyle="#fbbf24";c.fill();c.beginPath();c.arc(cx,cy,R,0,7);c.clip();
 if(av)c.drawImage(av,cx-R,cy-R,R*2,R*2);else{c.fillStyle="#312e81";c.fillRect(cx-R,cy-R,R*2,R*2);c.fillStyle="#fff";c.font="100px system-ui,sans-serif";c.textBaseline="middle";c.fillText("🎮",cx,cy);c.textBaseline="alphabetic"}c.restore();
 c.fillStyle="#fff";c.font="800 60px system-ui,sans-serif";c.fillText("@"+P.name,W/2,440);
@@ -1206,7 +1206,7 @@ async function wkBlob(q){if(WKB)return WKB;if(!q)toast("Creando imagen…");cons
 function wkOpen(){const o=wkGet(),mk=(e,n,t)=>`<div class="wkb"><i>${e}</i><b>${n}</b><small>${t}</small></div>`;WKB=null;
 $("shb").innerHTML=`<div class="awc"><h3>📅 Mi semana en juegos</h3><p>Desde el lunes</p><div class="wkbig">${o.done}</div><p style="margin:0 0 12px;opacity:1;font-weight:700">${o.done===1?"juego pasado":"juegos pasados"}</p><div class="wkr">${mk("💾",o.save,"guardados")}${mk("📚",o.own,"en biblioteca")}${mk("🔥",strk(),strk()===1?"día de racha":"días de racha")}</div></div><button class="btn" data-act="wkshare">📤 Compartir mi semana</button><button class="btn ghost" data-act="close">Cerrar</button>`;$("sh").classList.add("on");wkBlob(1)}
 async function wkShare(){const b=await wkBlob();if(!b){toast("No se pudo crear la imagen");return}const f=new File([b],"mi-semana.png",{type:"image/png"});
-try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Mi semana en juegos 🎮 One More Game"});return}}catch(e){if(e.name==="AbortError")return}
+try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:"Mi semana en juegos 🎮 Ludora"});return}}catch(e){if(e.name==="AbortError")return}
 const a=document.createElement("a"),u=URL.createObjectURL(b);a.href=u;a.download="mi-semana.png";a.style.display="none";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);toast("Imagen descargada")}
 const gnr=g=>(g.genre||"").split(" · ").filter(Boolean);
 function compat(f){try{const A=[...S.done,...S.own],B=[...(f.d||[]),...(f.o||[])];if(A.length<3||B.length<3)return null;
@@ -1356,7 +1356,7 @@ const inp='style="width:100%;padding:13px 14px;border-radius:14px;border:0;backg
 function plist(f,own){const L=listOf(f,fseg);return`<div class="seg2"><button class="${fseg==="pl"?"on":""}" data-act="fseg" data-v="pl">Tiene ${f.d.length+f.o.length}</button><button class="${fseg==="d"?"on":""}" data-act="fseg" data-v="d">Pasados ${f.d.length}</button></div>`+(L.length?L.map((g,i)=>own?frow(g,i):row(g,"none",i,"")).join(""):`<div class="empty">Nada por aquí.</div>`)}
 function render0(){clearInterval(lk);S.done.forEach(g=>{if(g.y==null)g.y=new Date().getFullYear()});saveP();const v=$("v"),nv=$("nav");
 if(SV){nv.innerHTML="";v.innerHTML=`<div class="dt">Perfil compartido</div><h1>${AH(SV.a)} ${esc(SV.n)}</h1>`+plist(SV,!!P.name)+`<button class="btn" data-act="svadd" style="margin-top:12px">${P.name?"➕ Añadir a mis amigos":"Crear mi perfil y añadirlo"}</button><button class="btn ghost" data-act="svx">Cerrar</button>`+cr;return}
-if(!KEY){nv.innerHTML="";v.innerHTML=`<h1>🎮 One More Game</h1><div class="k"><p>Para cargar los juegos con sus portadas necesitas una clave gratuita de RAWG:</p><p>1. Entra en <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a> y crea tu cuenta.<br>2. Copia tu API key y pégala aquí.</p><input id="kk" placeholder="Tu API key de RAWG" autocapitalize="off" autocorrect="off"><button class="btn" data-act="savekey">Guardar y empezar</button></div>`+cr;return}
+if(!KEY){nv.innerHTML="";v.innerHTML=`<h1>🎮 Ludora</h1><div class="k"><p>Para cargar los juegos con sus portadas necesitas una clave gratuita de RAWG:</p><p>1. Entra en <a href="https://rawg.io/apidocs" target="_blank" rel="noopener">rawg.io/apidocs</a> y crea tu cuenta.<br>2. Copia tu API key y pégala aquí.</p><input id="kk" placeholder="Tu API key de RAWG" autocapitalize="off" autocorrect="off"><button class="btn" data-act="savekey">Guardar y empezar</button></div>`+cr;return}
 if(!P.name){nv.innerHTML="";v.innerHTML=`<h1>🎮 Crea tu perfil</h1><p class="intro">Elige tu nombre y las consolas que tienes. Solo te recomendaré juegos de ellas, y podrás añadir más cuando quieras.</p><input id="pn" placeholder="Tu nombre" maxlength="24" ${inp}>${avPickFree()}<h4 class="h4">¿Qué consolas tienes?</h4><div class="grid">${C.map(c=>tile(c,draft.includes(c.k))).join("")}</div><button class="btn" data-act="obgo" style="margin-top:18px">Empezar</button>`+cr;return}
 const lib=["own","done","save"].includes(tab);
 nv.innerHTML=[["hoy","🔥","Descubrir"],["own","📚","Biblioteca"],["ready","🟢","Ready"],["msg","💬","Mensajes"],["fr","👥","Amigos"],["me","👤","Yo"]].map(([k,i,n])=>`<button class="${(k==="own"?lib:k==="fr"?(tab==="fr"||tab==="reto"):tab===k)?"on":""}" data-act="tab" data-t="${k}"><i>${i}</i>${n}</button>`).join("");
@@ -1505,7 +1505,7 @@ function ZINST(t){t=t||ZIT||(IOSD?"i":"a");ZIT=t;
 const w=ZINAPP?`<div class="zwarn">⚠️ Estás dentro de otra app (Instagram, WhatsApp…). Abre el enlace en ${t==="i"?"Safari":"Chrome"}: toca ⋯ o «Abrir en el navegador», o copia el enlace y pégalo allí.</div>`:"";
 const ok=STAND?`<div class="zwarn" style="background:#dcfce7;color:#14532d">✅ Ya la estás usando como app instalada.</div>`:"";
 const nat=t==="a"&&ZDP&&!STAND?`<button class="btn" data-act="zgo">📲 Instalar ahora</button><p class="intro" style="text-align:center;margin:-2px 0 10px">o sigue los pasos a mano:</p>`:"";
-$("shb").innerHTML=`<h3>Instala One More Game</h3><p class="intro" style="text-align:center;margin:0 0 10px">Se abre como una app más, a pantalla completa, y puedes recibir avisos aunque esté cerrada. Sin tiendas y gratis.</p><div class="seg2"><button class="${t==="i"?"on":""}" data-act="zit" data-t="i">🍎 iPhone</button><button class="${t==="a"?"on":""}" data-act="zit" data-t="a">🤖 Android</button></div>${ok}${w}${nat}${ZSTEPS(t)}<button class="btn" data-act="close">Entendido</button>`;$("sh").classList.add("on")}
+$("shb").innerHTML=`<h3>Instala Ludora</h3><p class="intro" style="text-align:center;margin:0 0 10px">Se abre como una app más, a pantalla completa, y puedes recibir avisos aunque esté cerrada. Sin tiendas y gratis.</p><div class="seg2"><button class="${t==="i"?"on":""}" data-act="zit" data-t="i">🍎 iPhone</button><button class="${t==="a"?"on":""}" data-act="zit" data-t="a">🤖 Android</button></div>${ok}${w}${nat}${ZSTEPS(t)}<button class="btn" data-act="close">Entendido</button>`;$("sh").classList.add("on")}
 const ZIS=()=>`<h4 class="h4">Instalar la app</h4>${STAND?`<p class="intro">✅ Ya la tienes instalada en este móvil.</p>`:`<p class="intro">Ponla en tu pantalla de inicio para usarla como una app.</p>`}<button class="btn" data-act="zinst" style="background:var(--bg);color:var(--tx)">📲 Cómo instalarla</button>`;
 function ZIB(){if(STAND||ls.get("zib_done"))return"";const t=+ls.get("zib_t")||0;if(Date.now()-t<6048e5)return"";
 return`<div class="zbn"><div class="zi">📲</div><div style="flex:1"><b>Instala la app</b><p>Úsala a pantalla completa y recibe avisos con la app cerrada.</p></div><div class="zb"><button class="btn" data-act="zinst" style="margin:0;padding:8px 12px;font-size:13px">Cómo</button><button class="zx" data-act="zibx">Ahora no</button></div></div>`}
@@ -1521,7 +1521,7 @@ const mob=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigato
 if(mob||ls.get("zdesk")==="1"||STAND)return;
 const st=document.createElement("style");st.textContent=`#zdk{position:fixed;inset:0;z-index:600;background:linear-gradient(160deg,#e60012,#8a0010);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}#zdk .zc{max-width:420px}#zdk img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#zdk h1{margin:18px 0 8px;font-size:26px;color:#fff}#zdk p{margin:0 0 14px;line-height:1.45;opacity:.92}#zdk code{display:block;background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin-bottom:12px;user-select:all}#zdk button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}#zdk .zp{background:#fff;color:#b0000f}#zdk .zs{background:none;color:#fff;opacity:.8;font-weight:500;font-size:13px;text-decoration:underline}`;document.head.appendChild(st);
 const o=document.createElement("div");o.id="zdk";const u=location.origin+location.pathname;
-o.innerHTML=`<div class="zc"><img src="icon-192.png" alt=""><h1>Pensada para el móvil</h1><p>One More Game se usa deslizando con el dedo y funciona mejor como app en tu móvil. Abre este enlace en tu iPhone o Android e instálala en la pantalla de inicio:</p><code>${u}</code><button class="zp" id="zcp">Copiar enlace</button><button class="zs" id="zgo2">Continuar de todos modos en el ordenador</button></div>`;
+o.innerHTML=`<div class="zc"><img src="icon-192.png" alt=""><h1>Pensada para el móvil</h1><p>Ludora se usa deslizando con el dedo y funciona mejor como app en tu móvil. Abre este enlace en tu iPhone o Android e instálala en la pantalla de inicio:</p><code>${u}</code><button class="zp" id="zcp">Copiar enlace</button><button class="zs" id="zgo2">Continuar de todos modos en el ordenador</button></div>`;
 document.body.appendChild(o);
 $("zcp").onclick=async()=>{try{await navigator.clipboard.writeText(u);$("zcp").textContent="✓ Enlace copiado"}catch(_){const r=document.createRange();r.selectNodeContents(o.querySelector("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("zcp").textContent="Selecciónalo y cópialo"}};
 $("zgo2").onclick=()=>{ls.set("zdesk","1");o.remove()}
