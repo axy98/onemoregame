@@ -1514,5 +1514,17 @@ else if(a==="zit"){ZINST(b.dataset.t)}
 else if(a==="zibx"){ls.set("zib_t",String(Date.now()));render()}
 else if(a==="zgo"&&ZDP){try{ZDP.prompt();const r=await ZDP.userChoice;ZDP=null;if(r&&r.outcome==="accepted"){ls.set("zib_done","1");closeS()}else ZINST("a")}catch(_){ZINST("a")}}});
 
+/* ===== aviso "pensada para móvil" en ordenador ===== */
+(function(){try{
+const mob=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>0||!matchMedia("(pointer:fine)").matches;
+if(mob||ls.get("zdesk")==="1"||STAND)return;
+const st=document.createElement("style");st.textContent=`#zdk{position:fixed;inset:0;z-index:600;background:linear-gradient(160deg,#e60012,#8a0010);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}#zdk .zc{max-width:420px}#zdk img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#zdk h1{margin:18px 0 8px;font-size:26px;color:#fff}#zdk p{margin:0 0 14px;line-height:1.45;opacity:.92}#zdk code{display:block;background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin-bottom:12px;user-select:all}#zdk button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}#zdk .zp{background:#fff;color:#b0000f}#zdk .zs{background:none;color:#fff;opacity:.8;font-weight:500;font-size:13px;text-decoration:underline}`;document.head.appendChild(st);
+const o=document.createElement("div");o.id="zdk";const u=location.origin+location.pathname;
+o.innerHTML=`<div class="zc"><img src="icon-192.png" alt=""><h1>Pensada para el móvil</h1><p>One More Game se usa deslizando con el dedo y funciona mejor como app en tu móvil. Abre este enlace en tu iPhone o Android e instálala en la pantalla de inicio:</p><code>${u}</code><button class="zp" id="zcp">Copiar enlace</button><button class="zs" id="zgo2">Continuar de todos modos en el ordenador</button></div>`;
+document.body.appendChild(o);
+$("zcp").onclick=async()=>{try{await navigator.clipboard.writeText(u);$("zcp").textContent="✓ Enlace copiado"}catch(_){const r=document.createRange();r.selectNodeContents(o.querySelector("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("zcp").textContent="Selecciónalo y cópialo"}};
+$("zgo2").onclick=()=>{ls.set("zdesk","1");o.remove()}
+}catch(e){}})();
+
 </script>
 </body></html>
