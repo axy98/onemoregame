@@ -367,7 +367,7 @@ const pos=ents.findIndex(e=>e.me)+1;
 h+=cardBtn()+`<h4 class="h4">Clasificación con amigos</h4>`+(FR.length?`<p class="intro">Llevas ${n} juego${n===1?"":"s"} este año${FR.length>=2?` · vas ${pos}.º de ${ents.length}`:""}.</p>`+ents.map((e,i)=>`<div class="row" style="${e.me?"outline:2px solid var(--ac)":""}"><b style="width:30px;font-size:20px;flex:none">${["🥇","🥈","🥉"][i]||i+1}</b><div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(e.a)}</div><div><b>${esc(e.n)}${vtk(e.v)}${e.me?" (tú)":""}</b>${e.ti?`<span class="tl">${tchip(e.ti)}</span>`:""}<small>${e.c} juego${e.c===1?"":"s"}${e.t&&!e.me?" · "+ago(e.t):""}</small></div></div>`).join(""):`<div class="empty"><i>👥</i>Añade amigos en la pestaña Amigos y compite con ellos.</div>`);
 v.innerHTML=h+cr}
 /* cuentas y amigos (Supabase) */
-const SB_URL="https://rwzhlryxjwzainhcwasv.supabase.co",SB_KEY="sb_publishable_qstBfKdgirvNDZsAIFd_5Q_p4gakSta",SITE="https://axy98.github.io/onemoregame/";
+const SB_URL="https://rwzhlryxjwzainhcwasv.supabase.co",SB_KEY="sb_publishable_qstBfKdgirvNDZsAIFd_5Q_p4gakSta",SITE="https://ludoraapp.github.io/onemoregame/";
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
 let U=null,PR=null,AM="login",AUTHREADY=false,REC=false,AB=false,AVM="",FR=[],FQ=[],lastSer="",pt=null;
 const ser=()=>JSON.stringify([P.consoles,P.cap,P.w,P.ptr,P.goals,P.mseen,S]);
@@ -1136,7 +1136,7 @@ const cw=230,gap=22,tw=top.length*cw+(top.length-1)*gap;top.forEach((g,i)=>{cons
 if(imgs[i])c.drawImage(imgs[i],x,y,cw,150);else{c.fillStyle="#4c1d95";c.fillRect(x,y,cw,150);c.fillStyle="#fff";c.font="64px system-ui,sans-serif";c.fillText("🎮",x+cw/2,y+95)}c.restore();
 c.fillStyle="#fff";c.font="600 24px system-ui,sans-serif";c.fillText(g.name.length>17?g.name.slice(0,16)+"…":g.name,x+cw/2,y+186)})}
 else{c.fillStyle="rgba(255,255,255,.75)";c.font="600 34px system-ui,sans-serif";c.fillText("Aún sin juegos pasados este año",W/2,1090)}
-c.fillStyle="rgba(255,255,255,.7)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Cuál es tu próximo juego?  ·  axy98.github.io/onemoregame",W/2,1300);
+c.fillStyle="rgba(255,255,255,.7)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Cuál es tu próximo juego?  ·  ludoraapp.github.io/onemoregame",W/2,1300);
 return cv}
 async function cardOpen(){const Y=YR();if(!uniq(S.done.filter(g=>g.y===Y)).length){toast("Marca algún juego como pasado este año para crear tu tarjeta");return}
 toast("Creando tu tarjeta…");let cv=await drawCard(),blob=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});
@@ -1173,7 +1173,7 @@ c.fillStyle="#451a03";c.font="900 110px system-ui,sans-serif";c.fillText(String(
 c.font="700 34px system-ui,sans-serif";c.fillText(e.c+(e.c===1?" juego":" juegos"),x,yT+182);
 c.fillStyle="rgba(0,0,0,.35)";rrect(c,x-105,base+36,210,70,35);c.fill();gem(x-52,base+71,20);c.fillStyle="#fff";c.font="800 42px system-ui,sans-serif";c.textAlign="left";c.fillText("+"+e.pr,x-24,base+85);c.textAlign="center"});
 c.fillStyle="#fff";c.font="700 40px system-ui,sans-serif";c.fillText(AW.rupias>0?`Yo quedé ${AW.rank}.º y gané ${AW.rupias} rupias`:`Yo quedé en el puesto ${AW.rank}`,W/2,1230);
-c.fillStyle="rgba(255,255,255,.7)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Juegas conmigo?  ·  axy98.github.io/onemoregame",W/2,1302);
+c.fillStyle="rgba(255,255,255,.7)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Juegas conmigo?  ·  ludoraapp.github.io/onemoregame",W/2,1302);
 return cv}
 async function awBlob(q){if(AWB)return AWB;if(!q)toast("Creando imagen…");const cv=await awDraw();AWB=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});return AWB}
 async function awShare(){const b=await awBlob();if(!b){toast("No se pudo crear la imagen");return}const f=new File([b],"podio-reto.png",{type:"image/png"});
@@ -1200,7 +1200,7 @@ c.fillStyle="#fde047";c.font="900 240px system-ui,sans-serif";c.fillText(String(
 c.fillStyle="#fff";c.font="700 46px system-ui,sans-serif";c.fillText(o.done===1?"juego pasado esta semana":"juegos pasados esta semana",W/2,826);
 const bx=[["💾",o.save,"guardados"],["📚",o.own,"en biblioteca"],["🔥",strk(),strk()===1?"día de racha":"días de racha"]];
 bx.forEach(([e,n,t],i)=>{const x=60+i*320,y=900;c.fillStyle="rgba(0,0,0,.28)";rrect(c,x,y,300,250,28);c.fill();c.fillStyle="#fff";c.textAlign="center";c.font="64px system-ui,sans-serif";c.fillText(e,x+150,y+80);c.font="900 80px system-ui,sans-serif";c.fillText(String(n),x+150,y+170);c.font="600 26px system-ui,sans-serif";c.fillStyle="rgba(255,255,255,.85)";c.fillText(t,x+150,y+215)});
-c.fillStyle="rgba(255,255,255,.75)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Juegas conmigo?  ·  axy98.github.io/onemoregame",W/2,1300);
+c.fillStyle="rgba(255,255,255,.75)";c.font="600 30px system-ui,sans-serif";c.fillText("¿Juegas conmigo?  ·  ludoraapp.github.io/onemoregame",W/2,1300);
 return cv}
 async function wkBlob(q){if(WKB)return WKB;if(!q)toast("Creando imagen…");const cv=await wkDraw();WKB=await new Promise(r=>{try{cv.toBlob(r,"image/png")}catch(e){r(null)}});return WKB}
 function wkOpen(){const o=wkGet(),mk=(e,n,t)=>`<div class="wkb"><i>${e}</i><b>${n}</b><small>${t}</small></div>`;WKB=null;
