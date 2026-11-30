@@ -1238,7 +1238,7 @@ if(!pushOK()){PUSHST=IOSD&&!STAND?"ios":"nosup";return}
 if(Notification.permission==="denied"){PUSHST="denied";return}
 if(Notification.permission!=="granted"&&!ask){PUSHST="off";return}
 try{if(Notification.permission!=="granted"){const r=await Notification.requestPermission();if(r!=="granted"){PUSHST=r==="denied"?"denied":"off";return}}
-const reg=await navigator.serviceWorker.register("sw.js");await navigator.serviceWorker.ready;
+const reg=await navigator.serviceWorker.register("sw.js",{updateViaCache:"none"});await navigator.serviceWorker.ready;
 let sub=await reg.pushManager.getSubscription();
 if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
 const j=sub.toJSON();
@@ -1254,7 +1254,7 @@ denied:`<p class="intro">🔕 Las notificaciones están bloqueadas. Actívalas e
 ios:`<p class="intro">🔔 En iPhone: ábrela en Safari → Compartir → <b>Añadir a pantalla de inicio</b> y abre la app desde ese icono. Entonces podrás activar las notificaciones.</p><button class="btn" data-act="zinst" style="background:var(--bg);color:var(--tx)">📲 Ver cómo, paso a paso</button>`,
 nosup:`<p class="intro">Este navegador no admite notificaciones con la app cerrada.</p>`};return m[PUSHST]||""};
 if("serviceWorker" in navigator){try{navigator.serviceWorker.addEventListener("message",e=>{const t=e.data&&e.data.omgTab;if(t==="awards"){tab="reto";CH=null;render();awOpen()}else if(t&&["msg","fr","ready","hoy","reto"].includes(t)){CH=null;tab=t;render()}})}catch(e){}
-if(location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if(location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 if(/^#(msg|fr|ready|reto|awards)$/.test(location.hash)){const h=location.hash.slice(1);addEventListener("load",()=>{let n=0;const w=setInterval(()=>{n++;if(typeof U!=="undefined"&&U){clearInterval(w);if(h==="awards"){tab="reto";render();awOpen()}else{tab=h;render()}}else if(n>20)clearInterval(w)},500)})}}
 function notify(t,b){toast("🔔 "+t);if(window.Notification&&Notification.permission==="granted"&&document.hidden){try{new Notification(t,{body:b})}catch(e){}}}
 function checkNotif(){const cur=notifKeys();if(NS===null){NS=new Set(cur.keys());return}cur.forEach((v,k)=>{if(!NS.has(k)){NS.add(k);notify(v.t,v.b)}})}
@@ -1557,6 +1557,16 @@ $("shb").innerHTML=`<h3>Gracias, lo revisaremos</h3><p class="intro" style="text
 else if(a==="zbblkgo"){const{error}=await sb.rpc("block_user",{u:ZTU});if(error){const e2=$("err2");if(e2)e2.textContent="No se pudo bloquear. Inténtalo de nuevo.";return}
 ZBK.add(ZTU);try{await zbLoad()}catch(_){}try{FV=null;CH=null;CHB=""}catch(_){}try{await loadFriends()}catch(_){}try{closeS()}catch(_){}toast("Usuario bloqueado");render()}
 else if(a==="zbunb"){const{error}=await sb.rpc("unblock_user",{u:b.dataset.u});if(!error){ZBK.delete(b.dataset.u);await zbLoad();toast("Desbloqueado");render()}else toast("No se pudo desbloquear")}});
+
+/* ===== actualización automática: la app comprueba sola si hay versión nueva ===== */
+var ZVER=null,ZVT=0,ZPEND=false;
+async function ZVC(force){try{if(!location.protocol.startsWith("http"))return;const now=Date.now();if(!force&&now-ZVT<120000)return;ZVT=now;
+const r=await fetch(location.pathname,{cache:"no-cache"});const v=r.headers.get("etag")||r.headers.get("last-modified")||"";if(!v)return;
+if(ZVER===null){ZVER=v;return}if(v!==ZVER){ZPEND=true;ZRL()}}catch(_){}}
+function ZRL(){if(!ZPEND)return;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&a.value)return;if(document.getElementById("tut"))return;location.reload()}
+ZVC(true);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(ZPEND)ZRL();else ZVC();try{navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(g=>g&&g.update())}catch(_){}}});
+setInterval(()=>{if(document.visibilityState==="visible")ZVC()},300000);
 
 </script>
 </body></html>
