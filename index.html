@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14101f"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#14101f"><link rel="apple-touch-icon" href="icon-180.png?v=2"><link rel="icon" type="image/png" href="icon-192.png?v=2"><meta name="mobile-web-app-capable" content="yes"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png?v=2">
 <title>Ludora</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 <style>
@@ -162,7 +162,7 @@ small.pg,.pg{color:#16a34a;font-weight:700}
 #splash .bar{width:190px;height:7px;border-radius:7px;background:rgba(255,255,255,.28);overflow:hidden}#splash .bar i{display:block;height:100%;width:8%;border-radius:7px;background:#fff;transition:width .35s ease-out;animation:spl 2.2s cubic-bezier(.2,.7,.3,1) forwards}
 @keyframes spb{50%{transform:translateY(-6px) scale(1.04)}}@keyframes spl{to{width:88%}}
 </style></head><body>
-<div id="splash"><img src="icon-192.png" alt=""><b>Ludora</b><small>Un juego más…</small><div class="bar"><i></i></div></div>
+<div id="splash"><img src="icon-192.png?v=2" alt=""><b>Ludora</b><small>Un juego más…</small><div class="bar"><i></i></div></div>
 <div id="v"></div><nav><div id="nav"></div></nav>
 <div id="dv"></div><div id="mt"></div><div id="sh"><div class="s" id="shb"></div></div><div id="tt"></div>
 <script>
@@ -1521,7 +1521,7 @@ const mob=/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent)||navigato
 if(mob||ls.get("zdesk")==="1"||STAND)return;
 const st=document.createElement("style");st.textContent=`#zdk{position:fixed;inset:0;z-index:600;background:linear-gradient(160deg,#1f1b38,#0d0b18);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center}#zdk .zc{max-width:420px}#zdk img{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 30px rgba(0,0,0,.35)}#zdk h1{margin:18px 0 8px;font-size:26px;color:#fff}#zdk p{margin:0 0 14px;line-height:1.45;opacity:.92}#zdk code{display:block;background:rgba(0,0,0,.3);border-radius:12px;padding:10px 12px;font-size:13px;word-break:break-all;margin-bottom:12px;user-select:all}#zdk button{display:block;width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}#zdk .zp{background:#fff;color:#14101f}#zdk .zs{background:none;color:#fff;opacity:.8;font-weight:500;font-size:13px;text-decoration:underline}`;document.head.appendChild(st);
 const o=document.createElement("div");o.id="zdk";const u=location.origin+location.pathname;
-o.innerHTML=`<div class="zc"><img src="icon-192.png" alt=""><h1>Pensada para el móvil</h1><p>Ludora se usa deslizando con el dedo y funciona mejor como app en tu móvil. Abre este enlace en tu iPhone o Android e instálala en la pantalla de inicio:</p><code>${u}</code><button class="zp" id="zcp">Copiar enlace</button><button class="zs" id="zgo2">Continuar de todos modos en el ordenador</button></div>`;
+o.innerHTML=`<div class="zc"><img src="icon-192.png?v=2" alt=""><h1>Pensada para el móvil</h1><p>Ludora se usa deslizando con el dedo y funciona mejor como app en tu móvil. Abre este enlace en tu iPhone o Android e instálala en la pantalla de inicio:</p><code>${u}</code><button class="zp" id="zcp">Copiar enlace</button><button class="zs" id="zgo2">Continuar de todos modos en el ordenador</button></div>`;
 document.body.appendChild(o);
 $("zcp").onclick=async()=>{try{await navigator.clipboard.writeText(u);$("zcp").textContent="✓ Enlace copiado"}catch(_){const r=document.createRange();r.selectNodeContents(o.querySelector("code"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("zcp").textContent="Selecciónalo y cópialo"}};
 $("zgo2").onclick=()=>{ls.set("zdesk","1");o.remove()}

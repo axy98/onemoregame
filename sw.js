@@ -8,7 +8,7 @@ self.addEventListener("push",e=>{
     if(cl.some(c=>c.visibilityState==="visible"))return; /* si la app está abierta ya avisa ella */
     await self.registration.showNotification(d.title||"Ludora",{
       body:d.body||"",tag:d.tag||undefined,renotify:!!d.tag,
-      icon:"icon-192.png",badge:"icon-192.png",data:{tab:d.tab||""}});
+      icon:"icon-192.png?v=2",badge:"icon-192.png?v=2",data:{tab:d.tab||""}});
   })())});
 self.addEventListener("notificationclick",e=>{
   e.notification.close();const tab=(e.notification.data||{}).tab||"";
