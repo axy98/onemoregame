@@ -1008,9 +1008,9 @@ function addBadges(){const nv=$("nav");if(!nv)return;nv.querySelectorAll("em").f
 const add=(t,n)=>{if(!n)return;const b=nv.querySelector(`button[data-t="${t}"]`);if(b)b.insertAdjacentHTML("beforeend",`<em>${n>99?"99+":n}</em>`)};
 add("fr",FQ.filter(f=>!f.mine&&f.status==="pending").length);add("ready",FR.filter(f=>actv(f.pl)).length);add("msg",msgCount())}
 async function loadChat(){if(!U)return;try{const t0=Date.now(),since=new Date(Date.now()-7*864e5).toISOString(),gs=new Date(Date.now()-3*864e5).toISOString();
-const[g,m]=await Promise.all([sb.from("groups").select("id,host,game,created_at,expires_at,closed").gte("created_at",gs),sb.from("group_members").select("group_id,user_id,status,invited_by,created_at")]);
+const[g,m]=await Promise.all([(async()=>{let q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed,permanent").or("created_at.gte."+gs+",permanent.eq.true");if(q.error)q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed").gte("created_at",gs);return q})(),sb.from("group_members").select("group_id,user_id,status,invited_by,created_at")]);
 if(g.error||m.error)return;
-GR={};(g.data||[]).forEach(x=>GR[x.id]={id:x.id,host:x.host,g:x.game,t:x.created_at,exp:x.expires_at,closed:x.closed});
+GR={};(g.data||[]).forEach(x=>GR[x.id]={id:x.id,host:x.host,g:x.game,t:x.created_at,exp:x.expires_at,closed:x.closed,perm:!!x.permanent});
 GM=(m.data||[]).filter(x=>GR[x.group_id]).map(x=>({gid:x.group_id,u:x.user_id,st:x.status,by:x.invited_by,t:x.created_at}));
 let q=sb.from("messages").select("id,group_id,from_user,to_user,body,sys,created_at");
 q=LASTF?q.gte("created_at",new Date(LASTF-18e4).toISOString()).order("id"):q.gte("created_at",since).order("id",{ascending:false}).limit(400);
@@ -1272,7 +1272,7 @@ ch.on("postgres_changes",{event:"DELETE",schema:"public",table:"messages"},p=>{c
 ch.subscribe();RT=ch}catch(e){}}
 if(!POLL){POLL=1;setInterval(()=>{if(U&&PR&&!document.hidden&&(["ready","msg"].includes(tab)||Date.now()-LASTR>25000))refreshAll()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&U&&PR)refreshAll()})}}
 /* acciones de grupo */
-async function mkGroup(g){const{data,error}=await sb.from("groups").insert({host:U.id,game_id:g.id,game:sg(g)}).select("id").single();if(error){toast("No se pudo crear el grupo. ¿Ejecutaste supabase-v5.sql?");return null}await loadChat();return data.id}
+async function mkGroup(g,perm){const row={host:U.id,game_id:g.id,game:sg(g)};if(perm)row.permanent=true;const{data,error}=await sb.from("groups").insert(row).select("id").single();if(error){toast(perm?(/tope/.test(error.message||"")?"Ya tienes 10 grupos permanentes":"No se pudo crear el grupo. ¿Ejecutaste supabase-v30.sql?"):"No se pudo crear el grupo. ¿Ejecutaste supabase-v5.sql?");return null}await loadChat();return data.id}
 async function inviteTo(gid,u){const{error}=await sb.from("group_members").insert({group_id:gid,user_id:u,status:"invited",invited_by:U.id});toast(error?(error.code==="23505"?"Ya está en el grupo o invitado":"No se pudo invitar"):"📨 Invitación enviada");await loadChat();openChat("g:"+gid)}
 function inviteFlow(u){const mg=Object.values(GR).find(g=>g.host===U.id&&isOpen(g));if(mg){inviteTo(mg.id,u);return}
 gameSheet("¿A qué juego le invitas?",async g=>{const gid=await mkGroup(g);if(gid)inviteTo(gid,u)})}
@@ -1323,7 +1323,7 @@ if(inb.length||outs.length){h+=`<h4 class="h4">Solicitudes · ${inb.length}</h4>
 {const cc=cl.filter(c=>!c.g),gg=cl.filter(c=>c.g),un=a=>a.reduce((n,c)=>n+(unreadOf(c.k)||0),0),ub=n=>n?` <em class="ub">${n}</em>`:"";
 h+=`<div class="seg2" style="margin-top:14px"><button class="${ZMSEG==="ch"?"on":""}" data-act="zmseg" data-v="ch">💬 Chats${ub(un(cc))}</button><button class="${ZMSEG==="gr"?"on":""}" data-act="zmseg" data-v="gr">👥 Grupos${ub(un(gg))}</button></div>`;
 if(ZMSEG==="ch")h+=`<button class="btn" data-act="dmnew" style="background:var(--bg);color:var(--tx)">✏️ Nuevo mensaje</button>`+(cc.length?cc.map(chatRow).join(""):`<div class="empty"><i>💬</i>Todavía no tienes chats.<br>Escribe a un amigo con «Nuevo mensaje».</div>`);
-else h+=gg.length?gg.map(chatRow).join(""):`<div class="empty"><i>👥</i>Todavía no tienes grupos.<br>Se crean al buscar gente en Player Ready o al unirte a una partida.</div>`;h+=cr}
+else h+=`<button class="btn" data-act="zgnew" style="background:var(--bg);color:var(--tx)">📌 Crear grupo permanente</button>`+(gg.length?gg.map(chatRow).join(""):`<div class="empty"><i>👥</i>Todavía no tienes grupos.<br>Crea uno permanente para jugar a un juego con tus amigos, o únete a los de Player Ready.</div>`);h+=cr}
 v.innerHTML=h;addBadges()}
 function chatView(v,nv){nv.innerHTML="";const k=CH.k;if(k[0]==="g"&&!GR[k.slice(2)]){CH=null;CHB="";msgView(v,nv);return}
 if(CHB!==k){v.innerHTML=`<div class="chh" id="chh"></div><div id="cbn"></div><div class="cm" id="cm"></div><div class="ci"><div><input id="ci" placeholder="Escribe un mensaje…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button data-act="csend">➤</button></div></div>`;CHB=k;CHF=true;$("ci").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sendMsg()}}}
@@ -1343,8 +1343,8 @@ function chatUpdate(){if(!CH||!$("cm"))return;const k=CH.k,isG=k[0]==="g",id=k.s
 const me=isG?GM.find(m=>m.gid===id&&m.u===U.id):null,open=isG?isOpen(g):true,can=isG?!!(me&&(me.st==="member"||me.st==="invited")&&open):FR.some(f=>f.u===id);let head,ban="";
 if(isG){const mem=GM.filter(m=>m.gid===id&&(m.st==="member"||m.st==="invited")).sort((a,b)=>(b.u===g.host)-(a.u===g.host)),
 chips=mem.map(m=>{const p=pinfo(m.u);return`<span class="chip">${m.u===g.host?"👑 ":""}${AH(p.a)} ${esc(p.n)}${m.st==="invited"?" · invitado":""}</span>`}).join(""),
-acts=(me&&me.st==="member"&&open?`<button class="mini2" data-act="minv">➕ Invitar</button> `:"")+(g.host===U.id&&open?`<button class="mini2 gr" data-act="cclose">Cerrar grupo</button>`:(me&&open?`<button class="mini2 gr" data-act="cleave">Salir</button>`:""))+` <button class="mini2 gr" data-act="cdel" data-k="${k}">🗑 Eliminar chat</button>`;
-head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>${cvh(g.g,"sm")}<div style="min-width:0"><b>Grupo · ${esc(g.g.name)}</b><small style="display:block;color:var(--mu)">${esc(PN(g.g.pl))}${open?"":" · cerrado"}</small></div></div><div class="chips2">${chips}</div><div class="acts2">${acts}</div>`;
+acts=(me&&me.st==="member"&&open?`<button class="mini2" data-act="minv">➕ Invitar</button> `:"")+(me&&me.st==="member"?`<button class="mini2" data-act="zgm">👥 Miembros</button> `:"")+(g.host===U.id&&open?(g.perm?`<button class="mini2 gr" data-act="zgdel">Eliminar grupo</button>`:`<button class="mini2 gr" data-act="cclose">Cerrar grupo</button>`):(me&&open?`<button class="mini2 gr" data-act="cleave">Salir</button>`:""))+` <button class="mini2 gr" data-act="cdel" data-k="${k}">🗑 Eliminar chat</button>`;
+head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>${cvh(g.g,"sm")}<div style="min-width:0"><b>${g.perm?"📌 ":""}Grupo · ${esc(g.g.name)}</b><small style="display:block;color:var(--mu)">${esc(PN(g.g.pl))}${open?"":" · cerrado"}</small></div></div><div class="chips2">${chips}</div><div class="acts2">${acts}</div>`;
 if(me&&me.st==="invited"&&open){const p=pinfo(me.by);ban=`<div class="hero2" style="margin:8px 0"><b>@${esc(p.n)} te ha invitado a jugar</b><div class="r2" style="margin-top:8px"><button class="btn" data-act="cacc" data-g="${id}" style="margin:0">¡Unirme!</button><button class="btn" data-act="crej" data-g="${id}" style="margin:0;background:var(--bg);color:var(--tx)">Rechazar</button></div></div>`}
 else if(!open)ban=`<p class="intro" style="margin:8px 0">Este grupo está cerrado.</p>`}
 else{const p=pinfo(id);head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>${av46(p.a)}<div style="flex:1;min-width:0"><b>${pn(p)}</b>${ptl(p)}</div><button class="mini2 gr" data-act="ropen" data-u="${id}">Perfil</button><button class="mini2 gr" data-act="cdel" data-k="${k}" aria-label="Eliminar chat">🗑</button></div>`;if(!can)ban=`<p class="intro" style="margin:8px 0">Ya no sois amigos: no puedes escribirle.</p>`}
@@ -1623,6 +1623,28 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zmseg
 /* ===== Amigos: pestañas Amigos / Ranking / Solicitudes y matches plegables ===== */
 var ZFRS="am",ZMO=false;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zfs'],[data-act='zmat']");if(!b)return;if(b.dataset.act==="zfs"){ZFRS=b.dataset.v==="sol"?"sol":"am";tab="fr";FV=null;render();scrollTo(0,0)}else{ZMO=!ZMO;render()}});
+
+/* ===== Grupos permanentes: crear, miembros (reportar / echar), fondo del juego ===== */
+(function(){
+function ZBG(){const cm=$("cm");if(!cm||!CH)return;const g=CH.k[0]==="g"?GR[CH.k.slice(2)]:null;
+if(g&&g.g&&g.g.img&&ls.get("zgbg")!=="0"){const val="linear-gradient(rgba(16,13,28,.86),rgba(16,13,28,.92)),url('"+th(g.g.img).replace(/'/g,"%27")+"')";if(cm.dataset.bg!==val){cm.dataset.bg=val;cm.style.backgroundImage=val;cm.style.backgroundSize="cover";cm.style.backgroundPosition="center"}}
+else if(cm.dataset.bg){cm.dataset.bg="";cm.style.backgroundImage=""}}
+const cu0=chatUpdate;chatUpdate=function(){const r=cu0.apply(this,arguments);try{ZBG()}catch(_){}return r};
+function gid(){return CH&&CH.k[0]==="g"?CH.k.slice(2):null}
+function ZGM(){const id=gid(),g=id&&GR[id];if(!g)return;const host=g.host===U.id,on=ls.get("zgbg")!=="0";
+const mem=GM.filter(m=>m.gid===id&&(m.st==="member"||m.st==="invited")&&m.u!==U.id).sort((a,b)=>(b.u===g.host)-(a.u===g.host));
+$("shb").innerHTML=`<h3>Miembros · ${esc(g.g.name)}</h3><div style="max-height:46vh;overflow:auto">`+(mem.length?mem.map(m=>{const p=pinfo(m.u);return`<div class="row">${av46(p.a)}<div><b>${pn(p)}</b><small>${m.u===g.host?"👑 Creador":(m.st==="invited"?"Invitado":"Miembro")}</small></div><span class="go"><button class="mini2 gr" data-act="zbm" data-u="${m.u}">⚑ Reportar</button>${host?` <button class="mini2 gr" data-act="zkick" data-u="${m.u}">Echar</button>`:""}</span></div>`}).join(""):`<div class="empty">Todavía no hay nadie más. Invita a tus amigos.</div>`)+`</div><button class="btn" data-act="zgbg" style="background:var(--bg);color:var(--tx);margin-top:10px">🖼 Fondo del juego: ${on?"activado":"desactivado"}</button><button class="btn ghost" data-act="close" style="margin:0">Cerrar</button>`;$("sh").classList.add("on")}
+function zk(u,step){const id=gid(),n=esc(ZNM2(u));$("shb").innerHTML=`<h3>¿Echar a @${n}?</h3><p class="intro" style="text-align:center">Saldrá del grupo y dejará de ver los mensajes. Podrás volver a invitarle si quieres.</p><button class="btn" data-act="zkickgo" data-u="${u}">Sí, echar</button><button class="btn ghost" data-act="zgm" style="margin:0">No</button>`;$("sh").classList.add("on")}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zgnew'],[data-act='zgm'],[data-act='zkick'],[data-act='zkickgo'],[data-act='zgbg'],[data-act='zgdel'],[data-act='zgdelgo']");if(!b)return;const a=b.dataset.act;
+if(a==="zgnew"){gameSheet("¿A qué juego vais a jugar?",async g=>{const id=await mkGroup(g,true);if(!id)return;toast("📌 Grupo creado");openChat("g:"+id);setTimeout(()=>frSheet("Invitar a un amigo",FR,u=>inviteTo(id,u)),350)})}
+else if(a==="zgm")ZGM();
+else if(a==="zkick")zk(b.dataset.u);
+else if(a==="zkickgo"){const id=gid();if(!id)return;const{error}=await sb.from("group_members").delete().eq("group_id",id).eq("user_id",b.dataset.u);closeS();toast(error?"No se pudo echar":"Echado del grupo");await loadChat();render()}
+else if(a==="zgbg"){ls.set("zgbg",ls.get("zgbg")==="0"?"1":"0");try{const cm=$("cm");if(cm)cm.dataset.bg=""}catch(_){}ZBG();ZGM()}
+else if(a==="zgdel"){$("shb").innerHTML=`<h3>¿Eliminar el grupo?</h3><p class="intro" style="text-align:center">Se borra para todos, con sus mensajes. No se puede deshacer.</p><button class="btn" data-act="zgdelgo" style="background:#e5484d">Sí, eliminar</button><button class="btn ghost" data-act="close" style="margin:0">No</button>`;$("sh").classList.add("on")}
+else if(a==="zgdelgo"){const id=gid();if(!id)return;const{error}=await sb.from("groups").delete().eq("id",id);closeS();if(error){toast("No se pudo eliminar");return}CH=null;CHB="";toast("Grupo eliminado");await loadChat();render()}
+});
+})();
 
 /* ===== canjear invitación escribiendo el usuario (primeros 3 días) ===== */
 function ZINVB(){try{if(!U||!U.created_at||ls.get("zinv_ok"))return"";if(Date.now()-new Date(U.created_at)>2.9*864e5)return"";
