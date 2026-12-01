@@ -1601,8 +1601,12 @@ const vv=window.visualViewport;let near=true;
 function fit(){const r=document.documentElement.style;if(vv){r.setProperty("--vvh",vv.height+"px");r.setProperty("--vvt",vv.offsetTop+"px");if(innerHeight-vv.height>120)document.body.classList.add("zkb")}
 if(!document.body.classList.contains("zchat"))return;if(scrollX||scrollY)scrollTo(0,0);const c=document.getElementById("cm");if(c&&near)c.scrollTop=c.scrollHeight}
 if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
-document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="ci"){document.body.classList.add("zkb");setTimeout(fit,50);setTimeout(fit,350)}});
-document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="ci")setTimeout(()=>{if(!document.activeElement||document.activeElement.id!=="ci")document.body.classList.remove("zkb");fit()},150)});
+let raf=0;function follow(ms){cancelAnimationFrame(raf);const t0=performance.now();(function f(){fit();if(performance.now()-t0<ms)raf=requestAnimationFrame(f)})()}
+/* al tocar la caja: enfocar sin que iOS desplace la pantalla (evita que el nombre baje y suba) */
+const ptr=e=>{const i=e.target&&e.target.id==="ci"?e.target:null;if(i&&document.activeElement!==i&&!i.disabled){e.preventDefault();try{i.focus({preventScroll:true})}catch(_){i.focus()}}};
+document.addEventListener("touchstart",ptr,{passive:false,capture:true});
+document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="ci"){document.body.classList.add("zkb");follow(900)}});
+document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="ci"){follow(900);setTimeout(()=>{if(!document.activeElement||document.activeElement.id!=="ci")document.body.classList.remove("zkb");fit()},150)}});
 document.addEventListener("scroll",e=>{const c=e.target;if(c&&c.id==="cm")near=c.scrollHeight-c.scrollTop-c.clientHeight<80},true);
 const r0=render;render=function(){const r=r0.apply(this,arguments);try{const was=document.body.classList.contains("zchat"),on=tab==="msg"&&!!CH&&!!document.getElementById("cm");document.body.classList.toggle("zchat",on);if(!on)document.body.classList.remove("zkb");if(on){if(!was)near=true;fit()}}catch(e){}return r}})();
 
