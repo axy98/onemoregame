@@ -1016,7 +1016,7 @@ let q=sb.from("messages").select("id,group_id,from_user,to_user,body,sys,created
 q=LASTF?q.gte("created_at",new Date(LASTF-18e4).toISOString()).order("id"):q.gte("created_at",since).order("id",{ascending:false}).limit(400);
 const r=await q;if(r.error)return;(r.data||[]).forEach(x=>MSGM.set(x.id,x));
 if(LASTF){const ids=new Set((r.data||[]).map(x=>x.id)),w=LASTF-18e4;MSGM.forEach((m,id)=>{if(Date.parse(m.created_at)>=w&&!ids.has(id))MSGM.delete(id)})}
-if(!LASTFULL||t0-LASTFULL>12e4){const f=await sb.from("messages").select("id").gte("created_at",since).limit(2000);if(!f.error&&f.data){const ids=new Set(f.data.map(x=>x.id));MSGM.forEach((m,id)=>{if(!ids.has(id))MSGM.delete(id)})}LASTFULL=t0}
+if(!LASTFULL||t0-LASTFULL>12e4){const f=await sb.from("messages").select("id").gte("created_at",since).limit(2000);if(!f.error&&f.data){const ids=new Set(f.data.map(x=>x.id));MSGM.forEach((m,id)=>{if(!ids.has(id)&&Date.parse(m.created_at)>=Date.parse(since))MSGM.delete(id)})}LASTFULL=t0}
 LASTF=t0;
 const need=[...new Set(GM.map(x=>x.u).concat(GM.map(x=>x.by),[...MSGM.values()].map(x=>x.from_user)))].filter(i=>i&&i!==U.id&&!PRM[i]&&!FR.some(f=>f.u===i)&&!FQ.some(f=>f.o===i));
 if(need.length){let pr=await sb.from("profiles").select("id,username,avatar,title_id,vip,vip_tint").in("id",need);if(pr.error)pr=await sb.from("profiles").select("id,username,avatar,title_id,vip").in("id",need);if(pr.error)pr=await sb.from("profiles").select("id,username,avatar").in("id",need);(pr.data||[]).forEach(p=>PRM[p.id]=p)}}catch(e){}}
@@ -1349,7 +1349,7 @@ if(me&&me.st==="invited"&&open){const p=pinfo(me.by);ban=`<div class="hero2" sty
 else if(!open)ban=`<p class="intro" style="margin:8px 0">Este grupo está cerrado.</p>`}
 else{const p=pinfo(id);head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>${av46(p.a)}<div style="flex:1;min-width:0"><b>${pn(p)}</b>${ptl(p)}</div><button class="mini2 gr zgear" data-act="zcs" aria-label="Ajustes del chat">⚙</button></div>`;if(!can)ban=`<p class="intro" style="margin:8px 0">Ya no sois amigos: no puedes escribirle.</p>`}
 const ms=chatMsgs(k),stick=CHF||(()=>{const c=$("cm");return !!c&&document.body.classList.contains("zchat")&&c.scrollHeight-c.scrollTop-c.clientHeight<160})();
-{const h=$("chh");if(h.dataset.h!==head){h.dataset.h=head;h.innerHTML=head}const bn=$("cbn");if(bn.dataset.h!==ban){bn.dataset.h=ban;bn.innerHTML=ban}}{const cmh=ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`,ce=$("cm");if(ce.dataset.h!==cmh){const keep=ce.scrollTop;ce.dataset.h=cmh;ce.innerHTML=cmh;if(!stick)ce.scrollTop=keep}}
+{const h=$("chh");if(h.dataset.h!==head){h.dataset.h=head;h.innerHTML=head}const bn=$("cbn");if(bn.dataset.h!==ban){bn.dataset.h=ban;bn.innerHTML=ban}}{const cmh=ZOLDB(k)+(ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`),ce=$("cm");if(ce.dataset.h!==cmh){const keep=ce.scrollTop;ce.dataset.h=cmh;ce.innerHTML=cmh;if(!stick)ce.scrollTop=keep}}
 const ci=$("ci");ci.disabled=!can;ci.placeholder=can?"Escribe un mensaje…":"No puedes escribir aquí";markRead(k);
 if(stick){if(!document.body.classList.contains("zchat"))scrollTo(0,document.body.scrollHeight);const c=$("cm");if(c)c.scrollTop=c.scrollHeight;CHF=false}}
 function amSeg(){const n=(typeof FQ!=="undefined"?FQ:[]).filter(f=>!f.mine&&f.status==="pending").length,ub=n?` <em class="ub">${n}</em>`:"",sol=tab==="fr"&&ZFRS==="sol";return`<div class="seg2"><button class="${tab==="fr"&&!sol?"on":""}" data-act="zfs" data-v="am">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Ranking</button><button class="${sol?"on":""}" data-act="zfs" data-v="sol">📨 Solicitudes${ub}</button></div>`}
@@ -1654,6 +1654,19 @@ else if(a==="zgdelgo"){const id=gid();if(!id)return;const{error}=await sb.from("
 })();
 
 document.addEventListener("click",e=>{const b=e.target.closest("#shb [data-act='cleave'],#shb [data-act='cclose'],#shb [data-act='ropen']");if(b)setTimeout(closeS,0)});
+/* ===== historial completo: cargar mensajes anteriores a los 7 días ===== */
+var ZOLDM={},ZOLDL=false;
+function ZOLDB(k){try{if(ZOLDM[k])return"";if(k[0]==="g"){const g=GR[k.slice(2)];if(g&&Date.parse(g.t)>=Date.now()-7*864e5+36e5)return""}return`<div style="text-align:center;margin:4px 0 10px"><button class="mini2 gr" data-act="zold">⬆ Cargar mensajes anteriores</button></div>`}catch(_){return""}}
+async function zOlder(k){const isG=k[0]==="g",id=k.slice(2),ms=chatMsgs(k).filter(m=>typeof m.id==="number");let q=sb.from("messages").select("id,group_id,from_user,to_user,body,sys,created_at").order("id",{ascending:false}).limit(60);
+q=isG?q.eq("group_id",id):q.is("group_id",null).or(`and(from_user.eq.${U.id},to_user.eq.${id}),and(from_user.eq.${id},to_user.eq.${U.id})`);
+if(ms.length)q=q.lt("id",Math.min(...ms.map(m=>m.id)));else q=q.lt("created_at",new Date(Date.now()-7*864e5).toISOString());
+const{data,error}=await q;if(error){toast("No se pudieron cargar");return}
+(data||[]).forEach(x=>MSGM.set(x.id,x));if(!data||data.length<60)ZOLDM[k]=true;
+const need=[...new Set((data||[]).map(x=>x.from_user))].filter(i=>i&&i!==U.id&&!PRM[i]&&!FR.some(f=>f.u===i)&&!FQ.some(f=>f.o===i));
+if(need.length){const pr=await sb.from("profiles").select("id,username,avatar").in("id",need);(pr.data||[]).forEach(p=>PRM[p.id]=p)}}
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zold']");if(!b||!CH||ZOLDL)return;ZOLDL=true;b.textContent="Cargando…";const cm=$("cm"),h0=cm?cm.scrollHeight:0,t0=cm?cm.scrollTop:0;
+try{await zOlder(CH.k)}catch(_){}ZOLDL=false;chatUpdate();const c2=$("cm");if(c2)c2.scrollTop=t0+(c2.scrollHeight-h0)});
+
 /* ===== canjear invitación escribiendo el usuario (primeros 3 días) ===== */
 function ZINVB(){try{if(!U||!U.created_at||ls.get("zinv_ok"))return"";if(Date.now()-new Date(U.created_at)>2.9*864e5)return"";
 return`<h4 class="h4">¿Te invitó alguien?</h4><p class="intro">Escribe su usuario y os hacéis amigos al instante; cuando llegues a 3 días de racha los dos ganáis ${rp(30)}. Solo en tus primeros días.</p><p class="err" id="zinverr"></p><input id="zinv" placeholder="Usuario de quien te invitó" maxlength="20" autocapitalize="off" autocomplete="off" ${inp}><button class="btn" data-act="zinvgo">Canjear invitación</button>`}catch(_){return""}}
