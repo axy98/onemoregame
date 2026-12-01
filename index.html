@@ -1344,9 +1344,9 @@ if(me&&me.st==="invited"&&open){const p=pinfo(me.by);ban=`<div class="hero2" sty
 else if(!open)ban=`<p class="intro" style="margin:8px 0">Este grupo está cerrado.</p>`}
 else{const p=pinfo(id);head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>${av46(p.a)}<div style="flex:1;min-width:0"><b>${pn(p)}</b>${ptl(p)}</div><button class="mini2 gr" data-act="ropen" data-u="${id}">Perfil</button><button class="mini2 gr" data-act="cdel" data-k="${k}" aria-label="Eliminar chat">🗑</button></div>`;if(!can)ban=`<p class="intro" style="margin:8px 0">Ya no sois amigos: no puedes escribirle.</p>`}
 const ms=chatMsgs(k),stick=CHF||(()=>{const c=$("cm");return !!c&&document.body.classList.contains("zchat")&&c.scrollHeight-c.scrollTop-c.clientHeight<160})();
-$("chh").innerHTML=head;$("cbn").innerHTML=ban;$("cm").innerHTML=ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`;
+{const h=$("chh");if(h.dataset.h!==head){h.dataset.h=head;h.innerHTML=head}const bn=$("cbn");if(bn.dataset.h!==ban){bn.dataset.h=ban;bn.innerHTML=ban}}{const cmh=ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`,ce=$("cm");if(ce.dataset.h!==cmh){const keep=ce.scrollTop;ce.dataset.h=cmh;ce.innerHTML=cmh;if(!stick)ce.scrollTop=keep}}
 const ci=$("ci");ci.disabled=!can;ci.placeholder=can?"Escribe un mensaje…":"No puedes escribir aquí";markRead(k);
-if(stick){scrollTo(0,document.body.scrollHeight);const c=$("cm");if(c)c.scrollTop=c.scrollHeight;CHF=false}}
+if(stick){if(!document.body.classList.contains("zchat"))scrollTo(0,document.body.scrollHeight);const c=$("cm");if(c)c.scrollTop=c.scrollHeight;CHF=false}}
 function amSeg(){return`<div class="seg2"><button class="${tab==="fr"?"on":""}" data-act="tab" data-t="fr">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Ranking</button></div>`}
 /* vistas */
 const frow=(g,i)=>`<button class="row" data-act="fdet" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}${g.nt!=null?" · ⭐ "+nf(g.nt):""}</small></div><span class="go">›</span></button>`;
