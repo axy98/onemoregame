@@ -170,8 +170,8 @@ const $=i=>document.getElementById(i);
 const splashT0=Date.now();function splashOff(){const s=document.getElementById("splash");if(!s||s._off)return;s._off=1;const f=s.querySelector("i");if(f){f.style.animation="none";f.style.width="100%"}setTimeout(()=>{s.classList.add("out");setTimeout(()=>s.remove(),500)},Math.max(300,900-(Date.now()-splashT0)))}
 setTimeout(splashOff,7000);
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
-const SHARED_KEY="01b78bbfe0d5422d972f26178b266c68";/* Clave de RAWG compartida: quien abra la app no tiene que poner la suya */
-let KEY=ls.get("rawgkey")||SHARED_KEY,S;try{S=JSON.parse(ls.get("swr1"))}catch(e){}
+let KEY="proxy",S;/* la clave de RAWG ya no está en la app: vive en Supabase (función rawg) */
+try{S=JSON.parse(ls.get("swr1"))}catch(e){}
 S=S||{own:[],done:[],save:[]};
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const th=u=>u&&u.includes("/media/games/")?u.replace("/media/","/media/crop/600/400/"):(u||"");
@@ -181,7 +181,7 @@ let tab="hoy",off=0,ctx=null,hG=null,tm,rt=0,sq=0,sres=[];const cache={},det={};
 const inLib=id=>["own","done","save"].some(l=>S[l].some(g=>g.id===id));
 const delL=(l,id)=>S[l]=S[l].filter(g=>g.id!==id);
 const addL=(l,g)=>{if(!S[l].some(x=>x.id===g.id))S[l].unshift(g)};
-function api(p,q={}){const u=new URL("https://api.rawg.io/api/"+p);u.searchParams.set("key",KEY);for(const k in q)u.searchParams.set(k,q[k]);return fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})}
+function api(p,q={}){try{return sb.functions.invoke("swift-processor",{body:{p,q}}).then(({data,error})=>{if(error){let st="net";try{if(error.context&&error.context.status)st=String(error.context.status)}catch(e){}throw new Error(st)}if(!data||data.error)throw new Error(data&&data.error==="limit"?"429":"net");return data})}catch(e){return Promise.reject(e)}}
 const slim=d=>({id:d.id,name:d.name,img:d.background_image||"",genre:(d.genres||[]).map(x=>x.name).slice(0,2).join(" · "),year:(d.released||"").slice(0,4),gs:(d.genres||[]).map(x=>x.slug),tg:(d.tags||[]).filter(t=>t.language==="eng"&&t.games_count<100000).slice(0,8).map(t=>t.slug),rt:d.rating||0,pl:platKey(d)});
 function toast(m){const t=$("tt");t.textContent=m;t.classList.add("on");clearTimeout(tm);tm=setTimeout(()=>t.classList.remove("on"),1800)}
 function mv(l,g){addL(l,g);wkBump(l);if(l!=="save")delL("save",g.id);if(l==="done")addL("own",g);toast("Añadido a "+N[l]);render()}
@@ -189,7 +189,7 @@ const closeS=()=>$("sh").classList.remove("on");
 function openS(g){ctx={g,from:tab};$("shb").innerHTML=`<h3>${esc(g.name)}</h3>`+Object.keys(N).filter(l=>l!==tab).map(l=>`<button class="btn" data-act="mv" data-l="${l}">Mover a ${N[l]}</button>`).join("")+`<button class="btn rm" data-act="rm">Eliminar de la lista</button><button class="btn" data-act="close">Cancelar</button>`;$("sh").classList.add("on")}
 const cvh=(g,k)=>`<div class="cv ${k}" style="background-image:url('${esc(k==="big"?g.img:th(g.img))}')">${g.img?"":"🎮"}${k==="big"?`<div class="ti">${esc(g.name)}</div>`:""}</div>`;
 const cr='<div class="cr">Datos e imágenes de <a href="https://rawg.io" target="_blank" rel="noopener">RAWG</a><br><a href="privacidad.html" target="_blank" rel="noopener">Privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener">Términos</a></div>';
-function errBox(e){return `<div class="empty"><i>⚠️</i>${String(e.message)==="401"?"La clave de RAWG no es válida.":"No se pudo conectar con RAWG."}<br><br><button class="btn" data-act="key" style="width:auto;padding:12px 22px">Cambiar clave</button></div>`}
+function errBox(e){const c=String(e.message);return `<div class="empty"><i>⚠️</i>${c==="401"?"Vuelve a iniciar sesión para ver los juegos.":c==="429"?"Hoy se han agotado las búsquedas de juegos nuevos. Vuelve mañana: lo que ya has visto sigue disponible.":"No se pudieron cargar los juegos. Comprueba tu conexión."}<br><br><button class="btn" data-act="zretry" style="width:auto;padding:12px 22px">Reintentar</button></div>`}
 async function today(){const day=Math.floor(Date.now()/864e5);let p=day%20+1;
 for(let i=0;i<3;i++,p++){if(!cache[p])cache[p]=(await api("games",{platforms:7,ordering:"-added",exclude_additions:"true",page_size:40,page:p})).results;const c=cache[p].filter(g=>!inLib(g.id));if(c.length){const g=c[(day*7+off)%c.length];if(!det[g.id])det[g.id]=await api("games/"+g.id);return det[g.id]}}return null}
 let LIM;try{LIM=JSON.parse(ls.get("swlim"))}catch(e){}LIM=LIM||{n:0,until:0};let lk;
@@ -1694,6 +1694,10 @@ const need=[...new Set((data||[]).map(x=>x.from_user))].filter(i=>i&&i!==U.id&&!
 if(need.length){const pr=await sb.from("profiles").select("id,username,avatar").in("id",need);(pr.data||[]).forEach(p=>PRM[p.id]=p)}}
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zold']");if(!b||!CH||ZOLDL)return;ZOLDL=true;b.textContent="Cargando…";const cm=$("cm"),h0=cm?cm.scrollHeight:0,t0=cm?cm.scrollTop:0;
 try{await zOlder(CH.k)}catch(_){}ZOLDL=false;chatUpdate();const c2=$("cm");if(c2)c2.scrollTop=t0+(c2.scrollHeight-h0)});
+
+/* ===== RAWG por la función de Supabase: reintentar y reconectar tras iniciar sesión ===== */
+document.addEventListener("click",e=>{if(e.target.closest("[data-act='zretry']"))render()});
+try{if(typeof sb!=="undefined"&&sb)sb.auth.onAuthStateChange((ev,ses)=>{if(ses&&ses.user&&(ev==="INITIAL_SESSION"||ev==="SIGNED_IN"))setTimeout(()=>{try{ready=resolveIds().catch(()=>{})}catch(_){}},0)})}catch(_){}
 
 /* ===== canjear invitación escribiendo el usuario (primeros 3 días) ===== */
 function ZINVB(){try{if(!U||!U.created_at||ls.get("zinv_ok"))return"";if(Date.now()-new Date(U.created_at)>2.9*864e5)return"";
