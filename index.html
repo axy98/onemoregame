@@ -1008,9 +1008,9 @@ function addBadges(){const nv=$("nav");if(!nv)return;nv.querySelectorAll("em").f
 const add=(t,n)=>{if(!n)return;const b=nv.querySelector(`button[data-t="${t}"]`);if(b)b.insertAdjacentHTML("beforeend",`<em>${n>99?"99+":n}</em>`)};
 add("fr",FQ.filter(f=>!f.mine&&f.status==="pending").length);add("ready",FR.filter(f=>actv(f.pl)).length);add("msg",msgCount())}
 async function loadChat(){if(!U)return;try{const t0=Date.now(),since=new Date(Date.now()-7*864e5).toISOString(),gs=new Date(Date.now()-3*864e5).toISOString();
-const[g,m]=await Promise.all([(async()=>{let q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed,permanent").or("created_at.gte."+gs+",permanent.eq.true");if(q.error)q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed").gte("created_at",gs);return q})(),sb.from("group_members").select("group_id,user_id,status,invited_by,created_at")]);
+const[g,m]=await Promise.all([(async()=>{let q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed,permanent,bg").or("created_at.gte."+gs+",permanent.eq.true");if(q.error)q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed,permanent").or("created_at.gte."+gs+",permanent.eq.true");if(q.error)q=await sb.from("groups").select("id,host,game,created_at,expires_at,closed").gte("created_at",gs);return q})(),sb.from("group_members").select("group_id,user_id,status,invited_by,created_at")]);
 if(g.error||m.error)return;
-GR={};(g.data||[]).forEach(x=>GR[x.id]={id:x.id,host:x.host,g:x.game,t:x.created_at,exp:x.expires_at,closed:x.closed,perm:!!x.permanent});
+GR={};(g.data||[]).forEach(x=>GR[x.id]={id:x.id,host:x.host,g:x.game,t:x.created_at,exp:x.expires_at,closed:x.closed,perm:!!x.permanent,bg:x.bg||null});
 GM=(m.data||[]).filter(x=>GR[x.group_id]).map(x=>({gid:x.group_id,u:x.user_id,st:x.status,by:x.invited_by,t:x.created_at}));
 let q=sb.from("messages").select("id,group_id,from_user,to_user,body,sys,created_at");
 q=LASTF?q.gte("created_at",new Date(LASTF-18e4).toISOString()).order("id"):q.gte("created_at",since).order("id",{ascending:false}).limit(400);
@@ -1627,8 +1627,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zfs']
 
 /* ===== Grupos permanentes: crear, miembros (reportar / echar), fondo del juego ===== */
 (function(){
-function ZBG(){const cm=$("cm");if(!cm||!CH)return;const g=CH.k[0]==="g"?GR[CH.k.slice(2)]:null;
-if(g&&g.g&&g.g.img&&ls.get("zgbg")!=="0"){const val="linear-gradient(rgba(16,13,28,.86),rgba(16,13,28,.92)),url('"+th(g.g.img).replace(/'/g,"%27")+"')";if(cm.dataset.bg!==val){cm.dataset.bg=val;cm.style.backgroundImage=val;cm.style.backgroundSize="cover";cm.style.backgroundPosition="center"}}
+function ZBU(u){return u&&u.indexOf("https://media.rawg.io/media/")===0&&u.indexOf("/media/crop/")<0?u.replace("/media/","/media/crop/600/400/"):u}
+function ZBG(){const cm=$("cm");if(!cm||!CH)return;const k=CH.k;let u=null;
+if(k[0]==="g"){const g=GR[k.slice(2)];if(g&&ls.get("zgbg")!=="0")u=g.bg||(g.g&&g.g.img)||null}else u=ls.get("zbg:"+k)||null;
+if(u){const val="linear-gradient(rgba(16,13,28,.86),rgba(16,13,28,.92)),url('"+ZBU(u).replace(/'/g,"%27")+"')";if(cm.dataset.bg!==val){cm.dataset.bg=val;cm.style.backgroundImage=val;cm.style.backgroundSize="cover";cm.style.backgroundPosition="center"}}
 else if(cm.dataset.bg){cm.dataset.bg="";cm.style.backgroundImage=""}}
 const cu0=chatUpdate;chatUpdate=function(){const r=cu0.apply(this,arguments);try{ZBG()}catch(_){}return r};
 function gid(){return CH&&CH.k[0]==="g"?CH.k.slice(2):null}
@@ -1637,12 +1639,23 @@ const mem=GM.filter(m=>m.gid===id&&(m.st==="member"||m.st==="invited")&&m.u!==U.
 $("shb").innerHTML=`<h3>Miembros · ${esc(g.g.name)}</h3><div style="max-height:46vh;overflow:auto">`+(mem.length?mem.map(m=>{const p=pinfo(m.u);return`<div class="row">${av46(p.a)}<div><b>${pn(p)}</b><small>${m.u===g.host?"👑 Creador":(m.st==="invited"?"Invitado":"Miembro")}</small></div><span class="go"><button class="mini2 gr" data-act="zbm" data-u="${m.u}">⚑ Reportar</button>${host?` <button class="mini2 gr" data-act="zkick" data-u="${m.u}">Echar</button>`:""}</span></div>`}).join(""):`<div class="empty">Todavía no hay nadie más. Invita a tus amigos.</div>`)+`</div><button class="btn ghost" data-act="zcs" style="margin:10px 0 0">‹ Ajustes del chat</button>`;$("sh").classList.add("on")}
 function ZCS(){const k=CH&&CH.k;if(!k)return;const isG=k[0]==="g",B=(a,t,x)=>`<button class="btn" data-act="${a}" ${x||""} style="background:var(--bg);color:var(--tx)">${t}</button>`;let h;
 if(isG){const id=k.slice(2),g=GR[id];if(!g)return;const me=GM.find(m=>m.gid===id&&m.u===U.id),open=isOpen(g),on=ls.get("zgbg")!=="0",host=g.host===U.id,mem=me&&me.st==="member";
-h=`<h3>Ajustes del chat</h3>`+(mem&&open?B("minv","➕ Invitar a un amigo"):"")+(mem?B("zgm","👥 Miembros"):"")+B("zgbg","🖼 Fondo del juego: "+(on?"activado":"desactivado"))+(host&&open?(g.perm?B("zgdel","Eliminar grupo"):B("cclose","Cerrar grupo")):(me&&open?B("cleave","Salir del grupo"):""))+B("cdel","🗑 Eliminar chat",`data-k="${k}"`)}
-else{const id=k.slice(2);h=`<h3>Ajustes del chat</h3>`+B("ropen","👤 Ver perfil",`data-u="${id}"`)+B("cdel","🗑 Eliminar chat",`data-k="${k}"`)}
+h=`<h3>Ajustes del chat</h3>`+(mem&&open?B("minv","➕ Invitar a un amigo"):"")+(mem?B("zgm","👥 Miembros"):"")+B("zgbg","🖼 Fondo del juego: "+(on?"activado":"desactivado"))+(host?B("zbgc","🎨 Cambiar fondo del grupo"):"")+(host&&open?(g.perm?B("zgdel","Eliminar grupo"):B("cclose","Cerrar grupo")):(me&&open?B("cleave","Salir del grupo"):""))+B("cdel","🗑 Eliminar chat",`data-k="${k}"`)}
+else{const id=k.slice(2);h=`<h3>Ajustes del chat</h3>`+B("ropen","👤 Ver perfil",`data-u="${id}"`)+B("zbgc","🎨 Fondo del chat (de un juego)")+B("cdel","🗑 Eliminar chat",`data-k="${k}"`)}
 $("shb").innerHTML=h+`<button class="btn ghost" data-act="close" style="margin:0">Cerrar</button>`;$("sh").classList.add("on")}
+var ZBGL=[],ZBGG=null;
+async function ZBGIMGS(game){ZBGG=game;$("shb").innerHTML=`<h3>Elige un fondo</h3><p class="intro" style="text-align:center">Cargando imágenes de ${esc(game.name)}…</p>`;$("sh").classList.add("on");
+let list=[];try{const ck="ss_"+game.id;let r=cget(ck);if(!r){r=((await api("games/"+game.id+"/screenshots",{page_size:12})).results||[]).map(x=>x.image).filter(Boolean);cset(ck,r,DAY)}list=r}catch(_){}
+if(game.img)list=[game.img].concat(list.filter(x=>x!==game.img));list=list.filter(x=>x&&x.indexOf("https://media.rawg.io/media/")===0);ZBGL=list;
+const isG=CH&&CH.k[0]==="g";
+$("shb").innerHTML=`<h3>Fondo · ${esc(game.name)}</h3>`+(list.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:46vh;overflow:auto">`+list.map((u,i)=>`<button data-act="zbgs" data-i="${i}" aria-label="Usar esta imagen" style="height:84px;border-radius:12px;border:0;background:#222 url('${esc(ZBU(u))}') center/cover"></button>`).join("")+`</div>`:`<div class="empty">No he encontrado imágenes de este juego.</div>`)+`<button class="btn" data-act="zbgs" data-i="-1" style="background:var(--bg);color:var(--tx);margin-top:10px">${isG?"Usar la portada del juego":"Sin fondo"}</button><button class="btn ghost" data-act="zcs" style="margin:0">‹ Ajustes del chat</button>`}
 function zk(u,step){const id=gid(),n=esc(ZNM2(u));$("shb").innerHTML=`<h3>¿Echar a @${n}?</h3><p class="intro" style="text-align:center">Saldrá del grupo y dejará de ver los mensajes. Podrás volver a invitarle si quieres.</p><button class="btn" data-act="zkickgo" data-u="${u}">Sí, echar</button><button class="btn ghost" data-act="zgm" style="margin:0">No</button>`;$("sh").classList.add("on")}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zgnew'],[data-act='zgm'],[data-act='zkick'],[data-act='zkickgo'],[data-act='zgbg'],[data-act='zgdel'],[data-act='zgdelgo'],[data-act='zcs']");if(!b)return;const a=b.dataset.act;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zgnew'],[data-act='zgm'],[data-act='zkick'],[data-act='zkickgo'],[data-act='zgbg'],[data-act='zgdel'],[data-act='zgdelgo'],[data-act='zcs'],[data-act='zbgc'],[data-act='zbgs']");if(!b)return;const a=b.dataset.act;
 if(a==="zcs")ZCS();
+else if(a==="zbgc"){const k=CH&&CH.k;if(!k)return;if(k[0]==="g"){const g=GR[k.slice(2)];if(g&&g.host===U.id)ZBGIMGS(g.g)}else gameSheet("¿De qué juego quieres el fondo?",g=>ZBGIMGS(g))}
+else if(a==="zbgs"){const i=+b.dataset.i,k=CH&&CH.k;if(!k)return;const url=i>=0?ZBGL[i]:null;
+if(k[0]==="g"){const id=k.slice(2),g=GR[id];if(!g||g.host!==U.id)return;const{error}=await sb.from("groups").update({bg:url}).eq("id",id);if(error){toast("No se pudo guardar. ¿Ejecutaste supabase-v31.sql?");return}g.bg=url;try{$("cm").dataset.bg=""}catch(_){}}
+else{if(url)ls.set("zbg:"+k,url);else ls.set("zbg:"+k,"");try{$("cm").dataset.bg=""}catch(_){}}
+closeS();ZBG();toast(url?"🎨 Fondo cambiado":"Fondo quitado")}
 else if(a==="zgnew"){gameSheet("¿A qué juego vais a jugar?",async g=>{const id=await mkGroup(g,true);if(!id)return;toast("📌 Grupo creado");openChat("g:"+id);setTimeout(()=>frSheet("Invitar a un amigo",FR,u=>inviteTo(id,u)),350)})}
 else if(a==="zgm")ZGM();
 else if(a==="zkick")zk(b.dataset.u);
