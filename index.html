@@ -431,11 +431,13 @@ if(AM==="reg"){v.innerHTML=`<h1>Crear cuenta</h1><p class="intro">Elige un nombr
 if(AM==="forgot"){v.innerHTML=`<h1>Recuperar contraseña</h1><p class="intro">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>${eb}${em}<button class="btn" data-act="forgot">Enviar enlace</button><button class="btn ghost" data-act="am" data-m="login">Volver</button>`+cr;return}
 v.innerHTML=loginHero()+`<h1>🎮 Ludora</h1><p class="intro">Inicia sesión para guardar tu biblioteca y jugar con tus amigos.</p>${eb}${em}${pw("current-password")}<button class="btn" data-act="login">Entrar</button><button class="btn ghost" data-act="am" data-m="forgot">He olvidado mi contraseña</button><button class="btn ghost" data-act="am" data-m="reg">Crear cuenta</button>`+cr}
 function frCloud(v){const inc=FQ.filter(f=>!f.mine&&f.status==="pending"),out=FQ.filter(f=>f.mine&&f.status==="pending"),av=a=>`<div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(a)}</div>`;
-v.innerHTML=`<h1>Amigos</h1><p class="intro">Tu usuario es <b>@${esc(P.name)}</b>. Busca a tus amigos por su nombre de usuario.</p><div class="add"><input id="fq" placeholder="Buscar usuario…" autocapitalize="off" autocomplete="off"></div><div id="fres"></div>${inviteCard()}${matchSec()}`
+v.innerHTML=ZFRS==="sol"?(`<h1>Solicitudes</h1><p class="intro">Tu usuario es <b>@${esc(P.name)}</b>. Busca a tus amigos por su nombre de usuario.</p>`
 +(inc.length?`<h4 class="h4">Solicitudes recibidas</h4>`+inc.map(f=>`<div class="row">${av(f.p.avatar)}<div><b>@${esc(f.p.username)}</b></div><span class="go"><button class="mini2" data-act="facc" data-id="${f.id}">Aceptar</button> <button class="mini2 gr" data-act="frej" data-id="${f.id}">✕</button></span></div>`).join(""):"")
 +(out.length?`<h4 class="h4">Solicitudes enviadas</h4>`+out.map(f=>`<div class="row">${av(f.p.avatar)}<div><b>@${esc(f.p.username)}</b><small>Pendiente</small></div><span class="go"><button class="mini2 gr" data-act="frej" data-id="${f.id}">Cancelar</button></span></div>`).join(""):"")
-+`<h4 class="h4">Mis amigos</h4>`+(FR.length?FR.map(f=>`<button class="row" data-act="fopen" data-u="${f.u}">${av(f.a)}<div><b>${nameH(f)}</b>${titleH(f)}${cmpH(f)}${playSm(f)}</div><span class="go">›</span></button>`).join(""):`<div class="empty"><i>👥</i>Todavía no tienes amigos añadidos.</div>`)+cr;
-$("fq").oninput=e=>{clearTimeout(sq);const q=e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");if(q.length<2){$("fres").innerHTML="";return}
++`<div class="add" style="margin-top:12px"><input id="fq" placeholder="Buscar usuario…" autocapitalize="off" autocomplete="off"></div><div id="fres"></div>${inviteCard()}`+cr)
+:(`<h1>Amigos</h1>${matchSec()}`
++`<h4 class="h4">Mis amigos</h4>`+(FR.length?FR.map(f=>`<button class="row" data-act="fopen" data-u="${f.u}">${av(f.a)}<div><b>${nameH(f)}</b>${titleH(f)}${cmpH(f)}${playSm(f)}</div><span class="go">›</span></button>`).join(""):`<div class="empty"><i>👥</i>Todavía no tienes amigos añadidos.</div>`)+cr);
+if($("fq"))$("fq").oninput=e=>{clearTimeout(sq);const q=e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");if(q.length<2){$("fres").innerHTML="";return}
 sq=setTimeout(async()=>{const{data}=await sb.from("profiles").select("id,username,avatar").ilike("username",q.replace(/_/g,"\\_")+"%").neq("id",U.id).limit(8);
 $("fres").innerHTML=(data||[]).filter(p=>!ZBK.has(p.id)).map(p=>{const r=FQ.find(f=>f.o===p.id);return`<div class="row">${av(p.avatar)}<div><b>@${esc(p.username)}</b></div><span class="go">${r?(r.status==="accepted"?"Amigos":"Pendiente"):`<button class="mini2" data-act="freq" data-id="${p.id}">Añadir</button>`}</span></div>`}).join("")||`<div class="empty">Sin resultados.</div>`},350)}}
 function render(){clearInterval(lk);document.body.classList.remove("fixd");const v=$("v"),nv=$("nav");
@@ -469,7 +471,7 @@ const nf=n=>Number.isInteger(n)?String(n):n.toFixed(1);let RTI=0;
 const drow=(g,i)=>`<div class="row frow"><button class="fi" data-act="row" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}</small></div></button><span class="rts"><button class="ntb" data-act="rate" data-i="${i}">${g.nt!=null?"⭐ "+nf(g.nt):"☆ Puntuar"}</button></span></div>`;
 const libRows=L=>groupRows(L.map((g,i)=>[g,i]).filter(p=>LF==="all"||p[0].pl===LF),(g,i)=>tab==="done"?drow(g,i):row(g,"row",i,"⋯"));
 const matches=()=>{const mine=new Map();S.done.forEach(g=>{const k=nk(g.name);if(!mine.has(k))mine.set(k,g)});const o=[];FR.forEach(f=>{const s=new Set();f.d.forEach(g=>{const k=nk(g.name);if(mine.has(k)&&!s.has(k)){s.add(k);o.push({f,g:mine.get(k),k})}})});return o};
-function matchSec(){const m=matches();if(!m.length)return"";return`<h4 class="h4">💘 Matches · ${m.length}</h4>`+m.map(x=>`<div class="row">${cvh(x.g,"sm")}<div><b>${esc(x.g.name)}</b><small>${AH(x.f.a)} @${esc(x.f.n)} también se lo ha pasado</small></div><span class="go">💘</span></div>`).join("")}
+function matchSec(){const m=matches();if(!m.length)return"";const op=ZMO;return`<button class="h4" data-act="zmat" style="display:flex;width:100%;justify-content:space-between;align-items:center;background:none;border:0;color:inherit;font:inherit;padding:0;margin:16px 0 8px;text-align:left"><span>💘 Matches · ${m.length}</span><span style="opacity:.6">${op?"▴":"▾"}</span></button>`+(op?m.map(x=>`<div class="row">${cvh(x.g,"sm")}<div><b>${esc(x.g.name)}</b><small>${AH(x.f.a)} @${esc(x.f.n)} también se lo ha pasado</small></div><span class="go">💘</span></div>`).join(""):"")}
 function recSec(){if(!RC.length)return"";return`<h4 class="h4">📨 Recomendaciones · ${RC.length}</h4>`+RC.map(r=>`<div class="row">${cvh(r.g,"sm")}<div><b>${esc(r.g.name)}</b><small>${AH(r.p.avatar)} @${esc(r.p.username)} te lo recomienda</small></div><span class="go"><button class="mini2" data-act="rcsave" data-id="${r.id}">🔖</button> <button class="mini2 gr" data-act="rcdel" data-id="${r.id}">✕</button></span></div>`).join("")}
 function checkMatches(){const o=$("mt");if(!o||!U||o.classList.contains("on"))return;const seen=P.mseen=P.mseen||[],nw=matches().filter(m=>!seen.includes(m.f.u+"|"+m.k));if(!nw.length)return;
 nw.forEach(m=>seen.push(m.f.u+"|"+m.k));saveP();const m=nw[0];
@@ -1315,10 +1317,13 @@ return`<button class="row" data-act="cop" data-k="${c.k}">${cvh(g.g,"sm")}<div><
 const p=pinfo(c.o);return`<button class="row" data-act="cop" data-k="${c.k}">${av46(p.a)}<div><b>${pn(p)}</b>${ptl(p)}<small>${pv}</small></div><span class="go">${ub||tm}</span></button>`};
 const chatRow=c=>`<div class="swr"><button class="swd" data-act="cdel" data-k="${c.k}">🗑<span>Eliminar</span></button><div class="swc">${chatRow0(c)}</div></div>`;
 function msgView(v,nv){if(CH){chatView(v,nv);return}CHB="";const inb=inbox(),outs=outReq(),cl=chatList();
-let h=`<h1>Mensajes</h1><p class="intro">Aquí llegan las solicitudes para jugar, las invitaciones y las recomendaciones. También están tus chats.</p>`;
-h+=pushBtn();
+let h=`<h1>Mensajes</h1><p class="intro">Aquí llegan las solicitudes para jugar, las invitaciones y las recomendaciones. También están tus chats y tus grupos.</p>`;
+{const pb=ZPUSHM();if(pb)h+=pb}
 if(inb.length||outs.length){h+=`<h4 class="h4">Solicitudes · ${inb.length}</h4>`+inb.map(inbRow).join("")+outs.map(m=>{const g=GR[m.gid],p=pinfo(g.host);return`<div class="row">${cvh(g.g,"sm")}<div><b>${esc(g.g.name)}</b><small>Pendiente · petición a @${esc(p.n)}</small></div><span class="go"><button class="mini2 gr" data-act="rqdel" data-g="${m.gid}">Cancelar</button></span></div>`}).join("")}
-h+=`<h4 class="h4">Chats</h4><button class="btn" data-act="dmnew" style="background:var(--bg);color:var(--tx)">✏️ Nuevo mensaje</button>`+(cl.length?cl.map(chatRow).join(""):`<div class="empty"><i>💬</i>Todavía no tienes chats.<br>Escribe a un amigo o únete a una partida.</div>`)+cr;
+{const cc=cl.filter(c=>!c.g),gg=cl.filter(c=>c.g),un=a=>a.reduce((n,c)=>n+(unreadOf(c.k)||0),0),ub=n=>n?` <em class="ub">${n}</em>`:"";
+h+=`<div class="seg2" style="margin-top:14px"><button class="${ZMSEG==="ch"?"on":""}" data-act="zmseg" data-v="ch">💬 Chats${ub(un(cc))}</button><button class="${ZMSEG==="gr"?"on":""}" data-act="zmseg" data-v="gr">👥 Grupos${ub(un(gg))}</button></div>`;
+if(ZMSEG==="ch")h+=`<button class="btn" data-act="dmnew" style="background:var(--bg);color:var(--tx)">✏️ Nuevo mensaje</button>`+(cc.length?cc.map(chatRow).join(""):`<div class="empty"><i>💬</i>Todavía no tienes chats.<br>Escribe a un amigo con «Nuevo mensaje».</div>`);
+else h+=gg.length?gg.map(chatRow).join(""):`<div class="empty"><i>👥</i>Todavía no tienes grupos.<br>Se crean al buscar gente en Player Ready o al unirte a una partida.</div>`;h+=cr}
 v.innerHTML=h;addBadges()}
 function chatView(v,nv){nv.innerHTML="";const k=CH.k;if(k[0]==="g"&&!GR[k.slice(2)]){CH=null;CHB="";msgView(v,nv);return}
 if(CHB!==k){v.innerHTML=`<div class="chh" id="chh"></div><div id="cbn"></div><div class="cm" id="cm"></div><div class="ci"><div><input id="ci" placeholder="Escribe un mensaje…" maxlength="1000" autocomplete="off" enterkeyhint="send"><button data-act="csend">➤</button></div></div>`;CHB=k;CHF=true;$("ci").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sendMsg()}}}
@@ -1347,7 +1352,7 @@ const ms=chatMsgs(k),stick=CHF||(()=>{const c=$("cm");return !!c&&document.body.
 {const h=$("chh");if(h.dataset.h!==head){h.dataset.h=head;h.innerHTML=head}const bn=$("cbn");if(bn.dataset.h!==ban){bn.dataset.h=ban;bn.innerHTML=ban}}{const cmh=ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`,ce=$("cm");if(ce.dataset.h!==cmh){const keep=ce.scrollTop;ce.dataset.h=cmh;ce.innerHTML=cmh;if(!stick)ce.scrollTop=keep}}
 const ci=$("ci");ci.disabled=!can;ci.placeholder=can?"Escribe un mensaje…":"No puedes escribir aquí";markRead(k);
 if(stick){if(!document.body.classList.contains("zchat"))scrollTo(0,document.body.scrollHeight);const c=$("cm");if(c)c.scrollTop=c.scrollHeight;CHF=false}}
-function amSeg(){return`<div class="seg2"><button class="${tab==="fr"?"on":""}" data-act="tab" data-t="fr">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Ranking</button></div>`}
+function amSeg(){const n=(typeof FQ!=="undefined"?FQ:[]).filter(f=>!f.mine&&f.status==="pending").length,ub=n?` <em class="ub">${n}</em>`:"",sol=tab==="fr"&&ZFRS==="sol";return`<div class="seg2"><button class="${tab==="fr"&&!sol?"on":""}" data-act="zfs" data-v="am">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Ranking</button><button class="${sol?"on":""}" data-act="zfs" data-v="sol">📨 Solicitudes${ub}</button></div>`}
 /* vistas */
 const frow=(g,i)=>`<button class="row" data-act="fdet" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}${g.nt!=null?" · ⭐ "+nf(g.nt):""}</small></div><span class="go">›</span></button>`;
 const row=(g,a,i,ic)=>`<button class="row" data-act="${a}" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}</small></div><span class="go">${ic}</span></button>`;
@@ -1609,6 +1614,15 @@ document.addEventListener("focusin",e=>{if(e.target&&e.target.id==="ci"){documen
 document.addEventListener("focusout",e=>{if(e.target&&e.target.id==="ci"){follow(900);setTimeout(()=>{if(!document.activeElement||document.activeElement.id!=="ci")document.body.classList.remove("zkb");fit()},150)}});
 document.addEventListener("scroll",e=>{const c=e.target;if(c&&c.id==="cm")near=c.scrollHeight-c.scrollTop-c.clientHeight<80},true);
 const r0=render;render=function(){const r=r0.apply(this,arguments);try{const was=document.body.classList.contains("zchat"),on=tab==="msg"&&!!CH&&!!document.getElementById("cm");document.body.classList.toggle("zchat",on);if(!on)document.body.classList.remove("zkb");if(on){if(!was)near=true;fit()}}catch(e){}return r}})();
+
+/* ===== Mensajes: pestañas Chats/Grupos y aviso de notificaciones cerrable ===== */
+var ZMSEG="ch";
+function ZPUSHM(){try{if(PUSHST==="on"||ls.get("zpushx"))return"";const b=pushBtn();if(!b)return"";return`<div class="hero2" style="position:relative;margin:10px 0"><button class="mini2 gr" data-act="zpushx" aria-label="Cerrar aviso" style="position:absolute;right:8px;top:8px">✕</button><div style="padding-right:30px">${b}</div></div>`}catch(_){return""}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zmseg'],[data-act='zpushx']");if(!b)return;if(b.dataset.act==="zmseg"){ZMSEG=b.dataset.v==="gr"?"gr":"ch";render()}else{ls.set("zpushx","1");render()}});
+
+/* ===== Amigos: pestañas Amigos / Ranking / Solicitudes y matches plegables ===== */
+var ZFRS="am",ZMO=false;
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zfs'],[data-act='zmat']");if(!b)return;if(b.dataset.act==="zfs"){ZFRS=b.dataset.v==="sol"?"sol":"am";tab="fr";FV=null;render();scrollTo(0,0)}else{ZMO=!ZMO;render()}});
 
 /* ===== canjear invitación escribiendo el usuario (primeros 3 días) ===== */
 function ZINVB(){try{if(!U||!U.created_at||ls.get("zinv_ok"))return"";if(Date.now()-new Date(U.created_at)>2.9*864e5)return"";
