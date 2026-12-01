@@ -1343,10 +1343,10 @@ head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>$
 if(me&&me.st==="invited"&&open){const p=pinfo(me.by);ban=`<div class="hero2" style="margin:8px 0"><b>@${esc(p.n)} te ha invitado a jugar</b><div class="r2" style="margin-top:8px"><button class="btn" data-act="cacc" data-g="${id}" style="margin:0">¡Unirme!</button><button class="btn" data-act="crej" data-g="${id}" style="margin:0;background:var(--bg);color:var(--tx)">Rechazar</button></div></div>`}
 else if(!open)ban=`<p class="intro" style="margin:8px 0">Este grupo está cerrado.</p>`}
 else{const p=pinfo(id);head=`<div class="chh-t"><button class="mini2 gr" data-act="cback">‹</button>${av46(p.a)}<div style="flex:1;min-width:0"><b>${pn(p)}</b>${ptl(p)}</div><button class="mini2 gr" data-act="ropen" data-u="${id}">Perfil</button><button class="mini2 gr" data-act="cdel" data-k="${k}" aria-label="Eliminar chat">🗑</button></div>`;if(!can)ban=`<p class="intro" style="margin:8px 0">Ya no sois amigos: no puedes escribirle.</p>`}
-const ms=chatMsgs(k),stick=CHF||(innerHeight+scrollY>=document.body.scrollHeight-160);
+const ms=chatMsgs(k),stick=CHF||(()=>{const c=$("cm");return !!c&&document.body.classList.contains("zchat")&&c.scrollHeight-c.scrollTop-c.clientHeight<160})();
 $("chh").innerHTML=head;$("cbn").innerHTML=ban;$("cm").innerHTML=ms.length?ms.map(m=>msgHTML(m,isG)).join(""):`<div class="empty">Aún no hay mensajes.<br>¡Escribe el primero!</div>`;
 const ci=$("ci");ci.disabled=!can;ci.placeholder=can?"Escribe un mensaje…":"No puedes escribir aquí";markRead(k);
-if(stick){scrollTo(0,document.body.scrollHeight);CHF=false}}
+if(stick){scrollTo(0,document.body.scrollHeight);const c=$("cm");if(c)c.scrollTop=c.scrollHeight;CHF=false}}
 function amSeg(){return`<div class="seg2"><button class="${tab==="fr"?"on":""}" data-act="tab" data-t="fr">👥 Amigos</button><button class="${tab==="reto"?"on":""}" data-act="tab" data-t="reto">🏆 Ranking</button></div>`}
 /* vistas */
 const frow=(g,i)=>`<button class="row" data-act="fdet" data-i="${i}">${cvh(g,"sm")}<div><b>${esc(g.name)}</b><small>${esc([PN(g.pl),g.genre,g.year].filter(Boolean).join(" · "))}${g.nt!=null?" · ⭐ "+nf(g.nt):""}</small></div><span class="go">›</span></button>`;
@@ -1584,8 +1584,25 @@ const ov=()=>{const a=document.getElementById("sh"),b=document.getElementById("m
 const sync=()=>document.body.classList.toggle("zlock",!!ov());
 ["sh","mt"].forEach(id=>{const el=document.getElementById(id);if(el)new MutationObserver(sync).observe(el,{attributes:true,attributeFilter:["class"]})});sync();
 const canScroll=(el,root)=>{while(el&&el!==root){if(el.nodeType===1&&el.scrollHeight>el.clientHeight+1){const o=getComputedStyle(el).overflowY;if(o==="auto"||o==="scroll")return true}el=el.parentElement}return false};
-document.addEventListener("touchmove",e=>{const o=ov();if(!o)return;if(canScroll(e.target,o))return;e.preventDefault()},{passive:false});
+document.addEventListener("touchmove",e=>{const o=ov();if(!o)return;if(canScroll(e.target,o))return;if(e.target.closest&&e.target.closest("input[type=range]"))return;e.preventDefault()},{passive:false});
 document.addEventListener("wheel",e=>{const o=ov();if(!o)return;if(canScroll(e.target,o))return;e.preventDefault()},{passive:false})})();
+
+/* ===== chat estilo WhatsApp: cabecera y caja de texto fijas, solo se mueven los mensajes ===== */
+(function(){const st=document.createElement("style");st.textContent=`input[type=range]{touch-action:none}
+body.zchat{overflow:hidden;overscroll-behavior:none}
+body.zchat #v{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);max-width:560px;margin:0 auto;padding:env(safe-area-inset-top,0px) 16px 0;box-sizing:border-box;display:flex;flex-direction:column}
+body.zchat .chh{position:static;flex:none;padding-top:10px}
+body.zchat #cbn{flex:none}
+body.zchat .cm{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0}
+body.zchat .ci{position:static;flex:none;margin:0 -16px}
+body.zchat.zkb .ci{padding-bottom:8px}
+body.zchat nav{display:none}`;document.head.appendChild(st);
+const vv=window.visualViewport;let near=true;
+function fit(){const r=document.documentElement.style;if(vv){r.setProperty("--vvh",vv.height+"px");r.setProperty("--vvt",vv.offsetTop+"px");document.body.classList.toggle("zkb",innerHeight-vv.height>120)}
+if(!document.body.classList.contains("zchat"))return;if(scrollX||scrollY)scrollTo(0,0);const c=document.getElementById("cm");if(c&&near)c.scrollTop=c.scrollHeight}
+if(vv){vv.addEventListener("resize",fit);vv.addEventListener("scroll",fit)}
+document.addEventListener("scroll",e=>{const c=e.target;if(c&&c.id==="cm")near=c.scrollHeight-c.scrollTop-c.clientHeight<80},true);
+const r0=render;render=function(){const r=r0.apply(this,arguments);try{const was=document.body.classList.contains("zchat"),on=tab==="msg"&&!!CH&&!!document.getElementById("cm");document.body.classList.toggle("zchat",on);if(on){if(!was)near=true;fit()}}catch(e){}return r}})();
 
 /* ===== canjear invitación escribiendo el usuario (primeros 3 días) ===== */
 function ZINVB(){try{if(!U||!U.created_at||ls.get("zinv_ok"))return"";if(Date.now()-new Date(U.created_at)>2.9*864e5)return"";
