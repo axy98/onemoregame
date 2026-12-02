@@ -397,7 +397,7 @@ if(ids.length){{let pq=await sb.from("profiles").select("id,username,avatar,titl
 const acc=q.filter(f=>f.status==="accepted").map(f=>f.requester===U.id?f.addressee:f.requester);
 if(acc.length){sd=(await sb.from("shared_data").select("user_id,own,done,goals,consoles,updated_at").in("user_id",acc)).data||[];rs=(await sb.from("ready_status").select("user_id,playing").in("user_id",acc)).data||[]}}
 const pm=Object.fromEntries(pf.map(p=>[p.id,p]));
-FR=sd.map(s=>{const p=pm[s.user_id]||{},done=s.done||[];return{u:s.user_id,pl:((rs.find(r=>r.user_id===s.user_id)||{}).playing)||null,n:p.username||"?",a:p.avatar||"😎",ti:p.title_id||0,v:vipv(p),d:done,o:(s.own||[]).filter(g=>!done.some(x=>x.id===g.id)),g:s.goals||{},c:s.consoles||[],t:Date.parse(s.updated_at)||Date.now()}});
+FR=acc.map(id=>sd.find(x=>x.user_id===id)||{user_id:id}).map(s=>{const p=pm[s.user_id]||{},done=s.done||[];return{u:s.user_id,pl:((rs.find(r=>r.user_id===s.user_id)||{}).playing)||null,n:p.username||"?",a:p.avatar||"😎",ti:p.title_id||0,v:vipv(p),d:done,o:(s.own||[]).filter(g=>!done.some(x=>x.id===g.id)),g:s.goals||{},c:s.consoles||[],t:Date.parse(s.updated_at)||Date.now()}});
 FQ=q.map(f=>{const o=f.requester===U.id?f.addressee:f.requester;return{...f,o,p:pm[o]||{username:"?",avatar:"😎"},mine:f.requester===U.id}});
 RC=rc.map(r=>({id:r.id,g:r.game,p:pm[r.from_user]||{username:"?",avatar:"😎"}}));
 const typing=document.activeElement&&document.activeElement.id==="rq";if(!quiet&&(tab==="fr"||tab==="reto"||tab==="ready")&&!typing)render();checkMatches()}catch(e){}}
