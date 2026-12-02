@@ -1464,7 +1464,7 @@ else if(a==="mdel"){MDEL=+d.id;$("shb").innerHTML=`<h3>¿Eliminar este mensaje?<
 else if(a==="mdelgo"){closeS();const id=MDEL,r=await sb.from("messages").delete().eq("id",id).select("id");if(r.error||!(r.data&&r.data.length)){toast("No se pudo eliminar");return}MSGM.delete(id);toast("Mensaje eliminado");if(CH)chatUpdate();else render()}
 else if(a==="pushon"){await pushSync(true);render()}
 else if(a==="pushoff"){await pushDrop(true);PUSHST="off";render()}
-else if(a==="lf"){LF=d.k;render()}
+else if(a==="lf"){const ch0=document.querySelector("#v .chips"),sl=ch0?ch0.scrollLeft:0;LF=d.k;render();const ch1=document.querySelector("#v .chips");if(ch1){ch1.scrollLeft=sl;const on=ch1.querySelector(".cp.on");if(on){const l=on.offsetLeft-ch1.offsetLeft;if(l<ch1.scrollLeft||l+on.offsetWidth>ch1.scrollLeft+ch1.clientWidth)ch1.scrollLeft=Math.max(0,l-20)}}}
 else if(a==="mclose"){const o=$("mt");o.classList.remove("on");o.innerHTML=""}
 else if(a==="mprof"){const o=$("mt");o.classList.remove("on");o.innerHTML="";FV=d.u;fseg="pl";tab="fr";render()}
 else if(a==="rcsel"){RTO=d.u;RCL=uniq(S.done);if(!RCL.length){toast("Solo puedes recomendar juegos que te hayas pasado");return}
