@@ -1603,7 +1603,7 @@ body.zchat #cbn{flex:none}
 body.zchat .cm{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0}
 body.zchat .ci{position:static;flex:none;margin:0 -16px}
 body.zchat.zkb .ci{padding-bottom:6px}
-body.zchat nav{display:none}`;document.head.appendChild(st);
+body.zchat nav{display:none}\n#v.zbgon .chh{background:rgba(16,13,28,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}\nbody.zchat #v.zbgon .ci{background:rgba(16,13,28,.6)}`;document.head.appendChild(st);
 const vv=window.visualViewport;let near=true;
 function fit(){const r=document.documentElement.style;if(vv){r.setProperty("--vvh",vv.height+"px");r.setProperty("--vvt",vv.offsetTop+"px");if(innerHeight-vv.height>120)document.body.classList.add("zkb")}
 if(!document.body.classList.contains("zchat"))return;if(scrollX||scrollY)scrollTo(0,0);const c=document.getElementById("cm");if(c&&near)c.scrollTop=c.scrollHeight}
@@ -1629,10 +1629,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zfs']
 /* ===== Grupos permanentes: crear, miembros (reportar / echar), fondo del juego ===== */
 (function(){
 function ZBU(u){return u&&u.indexOf("https://media.rawg.io/media/")===0&&u.indexOf("/media/crop/")<0?u.replace("/media/","/media/crop/600/400/"):u}
-function ZBG(){const cm=$("cm");if(!cm||!CH)return;const k=CH.k;let u=null;
+function ZBO(u){return u?u.replace(/\/media\/crop\/\d+\/\d+\//,"/media/").replace(/\/media\/resize\/\d+\/-\//,"/media/"):u}
+function ZBP(u){const m=/#p=(\d{1,3}),(\d{1,3})$/.exec(u||"");return m?{u:u.slice(0,m.index),x:Math.min(100,+m[1]),y:Math.min(100,+m[2])}:{u:u,x:50,y:50}}
+function ZBG(){const cm=$("cm"),v=$("v");if(!cm||!v||!CH)return;const k=CH.k;let u=null;
 if(k[0]==="g"){const g=GR[k.slice(2)];if(g&&ls.get("zgbg")!=="0")u=g.bg||(g.g&&g.g.img)||null}else u=ls.get("zbg:"+k)||null;
-if(u){const val="linear-gradient(rgba(16,13,28,.86),rgba(16,13,28,.92)),url('"+ZBU(u).replace(/'/g,"%27")+"')";if(cm.dataset.bg!==val){cm.dataset.bg=val;cm.style.backgroundImage=val;cm.style.backgroundSize="cover";cm.style.backgroundPosition="center"}}
-else if(cm.dataset.bg){cm.dataset.bg="";cm.style.backgroundImage=""}}
+if(u){const p=ZBP(u),img=ZBO(p.u).replace(/'/g,"%27"),key=img+"|"+p.x+"|"+p.y;if(v.dataset.bg!==key){v.dataset.bg=key;v.style.backgroundImage="linear-gradient(rgba(16,13,28,.5),rgba(16,13,28,.68)),url('"+img+"')";v.style.backgroundSize="cover";v.style.backgroundPosition="center, "+p.x+"% "+p.y+"%";v.style.backgroundRepeat="no-repeat"}v.classList.add("zbgon");cm.style.backgroundImage=""}
+else{if(v.dataset.bg){v.dataset.bg="";v.style.backgroundImage=""}v.classList.remove("zbgon")}}
 const cu0=chatUpdate;chatUpdate=function(){const r=cu0.apply(this,arguments);try{ZBG()}catch(_){}return r};
 function gid(){return CH&&CH.k[0]==="g"?CH.k.slice(2):null}
 function ZADM(id,u){const g=GR[id];return !!g&&(g.host===u||GM.some(m=>m.gid===id&&m.u===u&&m.st==="member"&&m.adm))}
@@ -1658,8 +1660,17 @@ async function ZBGIMGS(game){ZBGG=game;$("shb").innerHTML=`<h3>Elige un fondo</h
 let list=[];try{const ck="ss_"+game.id;let r=cget(ck);if(!r){r=((await api("games/"+game.id+"/screenshots",{page_size:12})).results||[]).map(x=>x.image).filter(Boolean);cset(ck,r,DAY)}list=r}catch(_){}
 if(game.img)list=[game.img].concat(list.filter(x=>x!==game.img));list=list.filter(x=>x&&x.indexOf("https://media.rawg.io/media/")===0);ZBGL=list;
 const isG=CH&&CH.k[0]==="g";
-$("shb").innerHTML=`<h3>Fondo · ${esc(game.name)}</h3>`+(list.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:46vh;overflow:auto">`+list.map((u,i)=>`<button data-act="zbgs" data-i="${i}" aria-label="Usar esta imagen" style="height:84px;border-radius:12px;border:0;background:#222 url('${esc(ZBU(u))}') center/cover"></button>`).join("")+`</div>`:`<div class="empty">No he encontrado imágenes de este juego.</div>`)+`<button class="btn" data-act="zbgs" data-i="-1" style="background:var(--bg);color:var(--tx);margin-top:10px">${isG?"Usar la portada del juego":"Sin fondo"}</button><button class="btn ghost" data-act="zcs" style="margin:0">‹ Ajustes del chat</button>`}
+$("shb").innerHTML=`<h3>Fondo · ${esc(game.name)}</h3>`+(list.length?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;max-height:46vh;overflow:auto">`+list.map((u,i)=>`<button data-act="zbga" data-i="${i}" aria-label="Usar esta imagen" style="height:84px;border-radius:12px;border:0;background:#222 url('${esc(ZBU(u))}') center/cover"></button>`).join("")+`</div>`:`<div class="empty">No he encontrado imágenes de este juego.</div>`)+`<button class="btn" data-act="zbgs" data-i="-1" style="background:var(--bg);color:var(--tx);margin-top:10px">${isG?"Usar la portada del juego":"Sin fondo"}</button><button class="btn ghost" data-act="zcs" style="margin:0">‹ Ajustes del chat</button>`}
 function zk(u,step){const id=gid(),n=esc(ZNM2(u));$("shb").innerHTML=`<h3>¿Echar a @${n}?</h3><p class="intro" style="text-align:center">Saldrá del grupo y dejará de ver los mensajes. Podrás volver a invitarle si quieres.</p><button class="btn" data-act="zkickgo" data-u="${u}">Sí, echar</button><button class="btn ghost" data-act="zum" data-u="${u}" style="margin:0">No</button>`;$("sh").classList.add("on")}
+var ZBGI=-1,ZBX=50,ZBY=50;
+function ZADJ(){const u=ZBO(ZBGL[ZBGI]);if(!u)return;const w=150,h=Math.round(w*Math.max(1.3,Math.min(2.3,innerHeight/Math.max(1,innerWidth))));
+$("shb").innerHTML=`<h3>Elige qué parte se ve</h3><p class="intro" style="text-align:center">Toca o arrastra sobre la imagen para mover el encuadre.</p><div id="zadj" style="width:${w}px;height:${h}px;margin:0 auto 12px;border-radius:16px;touch-action:none;background:#222 url('${esc(u)}') ${ZBX}% ${ZBY}%/cover no-repeat;box-shadow:0 0 0 2px var(--ac)"></div><button class="btn" data-act="zbgok">Usar este fondo</button><button class="btn ghost" data-act="zbgc" style="margin:0">‹ Otras imágenes</button>`;$("sh").classList.add("on");
+const bx=$("zadj"),mv=e=>{const r=bx.getBoundingClientRect();ZBX=Math.round(Math.max(0,Math.min(100,(e.clientX-r.left)/r.width*100)));ZBY=Math.round(Math.max(0,Math.min(100,(e.clientY-r.top)/r.height*100)));bx.style.backgroundPosition=ZBX+"% "+ZBY+"%"};
+bx.addEventListener("pointerdown",e=>{bx.setPointerCapture&&bx.setPointerCapture(e.pointerId);mv(e);bx.onpointermove=mv});bx.addEventListener("pointerup",()=>{bx.onpointermove=null})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act='zbga'],[data-act='zbgok']");if(!b)return;
+if(b.dataset.act==="zbga"){ZBGI=+b.dataset.i;ZBX=50;ZBY=50;ZADJ()}
+else if(ZBGI>=0&&ZBGL[ZBGI]){ZBGL[ZBGI]=ZBO(ZBGL[ZBGI])+"#p="+ZBX+","+ZBY;const t=document.createElement("button");t.dataset.act="zbgs";t.dataset.i=String(ZBGI);document.body.appendChild(t);t.click();t.remove()}});
+const rz0=render;render=function(){const r=rz0.apply(this,arguments);try{const v=$("v");if(v&&!document.body.classList.contains("zchat")&&(v.dataset.bg||v.classList.contains("zbgon"))){v.dataset.bg="";v.style.backgroundImage="";v.classList.remove("zbgon")}}catch(_){}return r};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-act='zgnew'],[data-act='zgm'],[data-act='zkick'],[data-act='zkickgo'],[data-act='zgbg'],[data-act='zgdel'],[data-act='zgdelgo'],[data-act='zcs'],[data-act='zbgc'],[data-act='zbgs'],[data-act='zadm'],[data-act='zleave'],[data-act='zum'],[data-act='zfadd'],[data-act='zfacc']");if(!b)return;const a=b.dataset.act;
 if(a==="zcs")ZCS();
 else if(a==="zadm"){const id=gid();if(!id)return;const{error}=await sb.rpc("set_group_admin",{g:id,u:b.dataset.u,make:b.dataset.m==="1"});if(error){toast("No se pudo cambiar. ¿Ejecutaste supabase-v32.sql?");return}toast(b.dataset.m==="1"?"👑 Ahora es administrador":"Ya no es administrador");await loadChat();ZUM(b.dataset.u)}
