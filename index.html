@@ -401,7 +401,7 @@ const pm=Object.fromEntries(pf.map(p=>[p.id,p]));
 FR=q.filter(f=>f.status==="accepted").map(f=>f.requester===U.id?f.addressee:f.requester).map(id=>sd.find(x=>x.user_id===id)||{user_id:id}).map(s=>{const p=pm[s.user_id]||{},done=s.done||[];return{u:s.user_id,pl:((rs.find(r=>r.user_id===s.user_id)||{}).playing)||null,n:p.username||"?",a:p.avatar||"😎",ti:p.title_id||0,v:vipv(p),d:done,o:(s.own||[]).filter(g=>!done.some(x=>x.id===g.id)),g:s.goals||{},c:s.consoles||[],t:Date.parse(s.updated_at)||Date.now()}});
 FQ=q.map(f=>{const o=f.requester===U.id?f.addressee:f.requester;return{...f,o,p:pm[o]||{username:"?",avatar:"😎"},mine:f.requester===U.id}});
 RC=rc.map(r=>({id:r.id,g:r.game,p:pm[r.from_user]||{username:"?",avatar:"😎"}}));
-const typing=document.activeElement&&document.activeElement.id==="rq";if(!quiet&&(tab==="fr"||tab==="reto"||tab==="ready")&&!typing)render();checkMatches()}catch(e){}}
+const typing=document.activeElement&&["rq","fsq"].includes(document.activeElement.id);if(!quiet&&(tab==="fr"||tab==="reto"||tab==="ready")&&!typing)render();checkMatches()}catch(e){}}
 function initAuth(){if(!sb){AUTHREADY=true;return}
 sb.auth.onAuthStateChange((ev,ses)=>{setTimeout(async()=>{
 if(ev==="PASSWORD_RECOVERY")REC=true;
@@ -431,13 +431,18 @@ if(AM==="verify"){v.innerHTML=`<h1>📬 Revisa tu correo</h1><p class="intro">${
 if(AM==="reg"){v.innerHTML=`<h1>Crear cuenta</h1><p class="intro">Elige un nombre de usuario: así te encontrarán tus amigos.</p>${eb}<input id="un" placeholder="Nombre de usuario (letras, números y _)" maxlength="20" autocapitalize="off" autocomplete="username" ${inp}>${em}${pw("new-password")}${avPickFree()}<input id="zin" placeholder="¿Te invitó alguien? Su usuario (opcional)" maxlength="20" autocapitalize="off" autocomplete="off" ${inp}><label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mu);margin:2px 0 12px;line-height:1.4"><input type="checkbox" id="zok" style="width:20px;height:20px;flex:none;margin-top:1px"><span>Tengo 18 años o más y acepto los <a href="terminos.html" target="_blank" rel="noopener" style="color:var(--ac)">Términos de uso</a> y la <a href="privacidad.html" target="_blank" rel="noopener" style="color:var(--ac)">Política de privacidad</a>.</span></label><button class="btn" data-act="reg">Crear cuenta</button><button class="btn ghost" data-act="am" data-m="login">Ya tengo cuenta</button>`+cr;return}
 if(AM==="forgot"){v.innerHTML=`<h1>Recuperar contraseña</h1><p class="intro">Escribe tu correo y te enviaremos un enlace para crear una nueva.</p>${eb}${em}<button class="btn" data-act="forgot">Enviar enlace</button><button class="btn ghost" data-act="am" data-m="login">Volver</button>`+cr;return}
 v.innerHTML=loginHero()+`<h1>🎮 Ludora</h1><p class="intro">Inicia sesión para guardar tu biblioteca y jugar con tus amigos.</p>${eb}${em}${pw("current-password")}<button class="btn" data-act="login">Entrar</button><button class="btn ghost" data-act="am" data-m="forgot">He olvidado mi contraseña</button><button class="btn ghost" data-act="am" data-m="reg">Crear cuenta</button>`+cr}
+var ZFQ="";
+function frList(q){const t=(q||"").trim().toLowerCase().replace(/^@/,""),L=t?FR.filter(f=>String(f.n).toLowerCase().includes(t)):FR;
+if(!L.length)return`<div class="empty" style="padding:18px 6px">Ningún amigo coincide con «${esc(q.trim())}».</div>`;
+return L.map(f=>`<button class="row frc" data-act="fopen" data-u="${f.u}"><div class="cv sm" style="background:var(--bg);width:38px;height:38px;font-size:22px;flex:none">${AH(f.a)}</div><div style="min-width:0;flex:1"><b>${nameH(f)}</b>${titleH(f)}${cmpH(f)}${playSm(f)}</div><span class="go">›</span></button>`).join("")}
 function frCloud(v){const inc=FQ.filter(f=>!f.mine&&f.status==="pending"),out=FQ.filter(f=>f.mine&&f.status==="pending"),av=a=>`<div class="cv sm" style="background:var(--bg);width:46px;height:46px;font-size:26px">${AH(a)}</div>`;
 v.innerHTML=ZFRS==="sol"?(`<h1>Solicitudes</h1><p class="intro">Tu usuario es <b>@${esc(P.name)}</b>. Busca a tus amigos por su nombre de usuario.</p>`
 +(inc.length?`<h4 class="h4">Solicitudes recibidas</h4>`+inc.map(f=>`<div class="row">${av(f.p.avatar)}<div><b>@${esc(f.p.username)}</b></div><span class="go"><button class="mini2" data-act="facc" data-id="${f.id}">Aceptar</button> <button class="mini2 gr" data-act="frej" data-id="${f.id}">✕</button></span></div>`).join(""):"")
 +(out.length?`<h4 class="h4">Solicitudes enviadas</h4>`+out.map(f=>`<div class="row">${av(f.p.avatar)}<div><b>@${esc(f.p.username)}</b><small>Pendiente</small></div><span class="go"><button class="mini2 gr" data-act="frej" data-id="${f.id}">Cancelar</button></span></div>`).join(""):"")
 +`<div class="add" style="margin-top:12px"><input id="fq" placeholder="Buscar usuario…" autocapitalize="off" autocomplete="off"></div><div id="fres"></div>${inviteCard()}`+cr)
 :(`<h1>Amigos</h1>${matchSec()}`
-+`<h4 class="h4">Mis amigos</h4>`+(FR.length?FR.map(f=>`<button class="row" data-act="fopen" data-u="${f.u}">${av(f.a)}<div><b>${nameH(f)}</b>${titleH(f)}${cmpH(f)}${playSm(f)}</div><span class="go">›</span></button>`).join(""):`<div class="empty"><i>👥</i>Todavía no tienes amigos añadidos.</div>`)+cr);
++`<h4 class="h4">Mis amigos · ${FR.length}</h4>`+(FR.length?`<div class="add" style="margin:0 0 10px"><input id="fsq" value="${esc(ZFQ)}" placeholder="Buscar entre mis amigos…" autocapitalize="off" autocomplete="off" autocorrect="off" enterkeyhint="search"></div><div id="frl">${frList(ZFQ)}</div>`:`<div class="empty"><i>👥</i>Todavía no tienes amigos añadidos.</div>`)+cr);
+if($("fsq"))$("fsq").oninput=e=>{ZFQ=e.target.value;const o=$("frl");if(o)o.innerHTML=frList(ZFQ)};
 if($("fq"))$("fq").oninput=e=>{clearTimeout(sq);const q=e.target.value.trim().toLowerCase().replace(/[^a-z0-9_]/g,"");if(q.length<2){$("fres").innerHTML="";return}
 sq=setTimeout(async()=>{const{data}=await sb.from("profiles").select("id,username,avatar").ilike("username",q.replace(/_/g,"\\_")+"%").neq("id",U.id).limit(8);
 $("fres").innerHTML=(data||[]).filter(p=>!ZBK.has(p.id)).map(p=>{const r=FQ.find(f=>f.o===p.id);return`<div class="row">${av(p.avatar)}<div><b>@${esc(p.username)}</b></div><span class="go">${r?(r.status==="accepted"?"Amigos":"Pendiente"):`<button class="mini2" data-act="freq" data-id="${p.id}">Añadir</button>`}</span></div>`}).join("")||`<div class="empty">Sin resultados.</div>`},350)}}
@@ -1265,7 +1270,7 @@ function checkNotif(){const cur=notifKeys();if(NS===null){NS=new Set(cur.keys())
 async function refreshAll(){if(!U||!PR||RFB)return;RFB=true;LASTR=Date.now();try{await loadFriends(true);await loadChat();if(CH)markRead(CH.k);checkNotif();uiRefresh()}catch(e){}finally{RFB=false}}
 const qRefresh=()=>{clearTimeout(qT);qT=setTimeout(refreshAll,350)};
 function uiRefresh(){if(!U||!PR)return;if(tab==="msg"&&CH){chatUpdate();addBadges();return}
-const ae=document.activeElement,typing=ae&&["rq","gq","fq","avq","n","kk","em","pw","un","np","nu","dc","fl","ci"].includes(ae.id);
+const ae=document.activeElement,typing=ae&&["rq","gq","fq","fsq","avq","n","kk","em","pw","un","np","nu","dc","fl","ci"].includes(ae.id);
 if(["msg","ready","fr","reto"].includes(tab)&&!typing&&!$("sh").classList.contains("on")&&!$("dv").classList.contains("on")){const v=$("v");if(v){v.classList.remove("vin");clearTimeout(v._vt)}render()}else addBadges()}
 function startRT(){if(!sb||!U)return;if(PUSHU!==U.id){PUSHU=U.id;pushSync(false)}if(!RT){try{const ch=sb.channel("omg-"+U.id);
 ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},p=>{const r=p.new;if(r&&r.id){MSGM.set(r.id,r);if(CH&&msgKey(r)===CH.k)markRead(CH.k);checkNotif();uiRefresh();if(pinfo(r.from_user).n==="?")qRefresh()}});
@@ -1604,7 +1609,7 @@ body.zchat #cbn{flex:none}
 body.zchat .cm{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:10px 0}
 body.zchat .ci{position:static;flex:none;margin:0 -16px}
 body.zchat.zkb .ci{padding-bottom:6px}
-body.zchat nav{display:none}\n#v.zbgon .chh{background:rgba(16,13,28,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}\nbody.zchat #v.zbgon .ci{background:rgba(16,13,28,.6)}`;document.head.appendChild(st);
+body.zchat nav{display:none}\n.frc{padding:7px 10px;gap:10px;margin-bottom:6px;border-radius:14px}.frc .cmp{display:inline-block;margin:0 0 0 6px;font-size:11px;padding:1px 7px}.frc small{display:block;margin-top:1px}.frc .tl{margin-left:4px}.frc .vt{width:22px;height:22px;vertical-align:-6px}\n#v.zbgon .chh{background:rgba(16,13,28,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}\nbody.zchat #v.zbgon .ci{background:rgba(16,13,28,.6)}`;document.head.appendChild(st);
 const vv=window.visualViewport;let near=true;
 function fit(){const r=document.documentElement.style;if(vv){r.setProperty("--vvh",vv.height+"px");r.setProperty("--vvt",vv.offsetTop+"px");if(innerHeight-vv.height>120)document.body.classList.add("zkb")}
 if(!document.body.classList.contains("zchat"))return;if(scrollX||scrollY)scrollTo(0,0);const c=document.getElementById("cm");if(c&&near)c.scrollTop=c.scrollHeight}
